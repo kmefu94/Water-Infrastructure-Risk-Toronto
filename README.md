@@ -6,11 +6,15 @@
 
 ## Goal
 
-I wanted to find out whether socioeconomic factors, based on where people live, help predict which parts of Toronto flood the most.
+I set out to determine flood risk across Toronto, and whether socioeconomic factors, based on where people live, help predict which areas flood the most.
 
-**What I found:** this data gives no clear evidence that they do. Lower-income wards report less street flooding, but most of that link fades once overall 311 use is counted. The flooding data comes from 311 requests, so it shows who reported a flood, not every place that flooded. It cannot rule an effect in or out.
+I could not find accurate flooding data. The best open data I found was 311 requests and the City's water main pipe and break records, so I used those as stand-ins. That changed what the project could answer: 311 shows who reported a flood, not every place that flooded.
 
-**What turned out to be worth noting:** how much an area uses 311 may shape what the city sees. Complaint data can make some areas look safer than they are.
+**What came out of the analysis and testing:**
+
+- **Socioeconomic factors:** no clear evidence that they affect where it floods. Lower-income wards report less street flooding, but most of that link fades once overall 311 use is counted. This data cannot rule an effect in or out.
+- **Reporting:** how much an area uses 311 may shape what the city sees. Complaint data can make some areas look safer than they are.
+- **Water main breaks:** these are confirmed by the City, not just reported. They rise in cold months and show no clear link to ward income.
 
 ## Summary
 
@@ -369,7 +373,7 @@ I am a data analyst with 4+ years of experience, including time series data from
 
 **AI assistance**
 
-I used Claude as a coding tool. Under my direction it wrote most of the code for the dashboard, statistical tests, break model and charts, and drafted most of this page. It also made later fixes and additions to `WardTrans.ipynb`.
+I used Claude as a coding tool. I knew the results needed statistical testing. Claude suggested the specific tests and the model. Under my direction it wrote most of the code for the dashboard, statistical tests, break model and charts, and drafted most of this page. It also made later fixes and additions to `WardTrans.ipynb`.
 
 Toronto went from 44 wards to 25 in 2018, so the data needed two sets of ward boundaries. I had Claude help build `WardTransform.ipynb` and the ward matching to save time.
 
