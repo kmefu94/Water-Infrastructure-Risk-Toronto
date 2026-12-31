@@ -364,7 +364,8 @@ I am a data analyst with 4+ years of experience, including time series data from
 
 **My work**
 
-- Set the question, directed the analysis, and decided what to keep, change and publish.
+- I asked an AI tool for project ideas, and it interviewed me about my background before suggesting this topic. I decided how to approach it: which data to use, how to prepare it, and which questions to ask of the results.
+- Directed the analysis, and decided what to keep, change and publish.
 - Sourced the data from Toronto Open Data and Environment Canada: `pipeline/FetchRawData.ipynb`.
 - Profiled and compared the datasets: `reports/Data_Inventory.ipynb`.
 - Wrote the early transformation notebooks in pandas, including `pipeline/WardTrans.ipynb`, which turns the ward census sheets into features.
