@@ -356,17 +356,22 @@ Flooding and 311 are per 1,000 residents a year. Breaks are per km of pipe a yea
 
 ## How this was built
 
+I am a data analyst with 4+ years of experience, including time series data from water leak detection, and training in machine learning.
+
 **My work**
 
 - Set the question, directed the analysis, and decided what to keep, change and publish.
 - Sourced the data from Toronto Open Data and Environment Canada: `pipeline/FetchRawData.ipynb`.
 - Profiled and compared the datasets: `reports/Data_Inventory.ipynb`.
 - Wrote the early transformation notebooks in pandas, including `pipeline/WardTrans.ipynb`, which turns the ward census sheets into features.
+- Cleaned the data in notebooks first, then used Claude to review that work and speed it up. The census data was the messiest.
 - Questioned the results. Asking about high incomes as well as low showed that the basement flooding link was fragile. Asking for the counts to be reconciled uncovered cancelled requests being counted inconsistently.
 
 **AI assistance**
 
-I used Claude as a coding tool. Under my direction it wrote most of the code for the dashboard, statistical tests, break model and charts, and drafted most of this page. It also made later fixes and additions to `WardTrans.ipynb`, and helped build `WardTransform.ipynb`.
+I used Claude as a coding tool. Under my direction it wrote most of the code for the dashboard, statistical tests, break model and charts, and drafted most of this page. It also made later fixes and additions to `WardTrans.ipynb`.
+
+Toronto went from 44 wards to 25 in 2018, so the data needed two sets of ward boundaries. I had Claude help build `WardTransform.ipynb` and the ward matching to save time.
 
 ## Run the dashboard
 
