@@ -33,23 +33,23 @@ breaks_per_km,pipes_density,Demographic,pct_vm_middle_eastern,Middle Eastern,0.3
 breaks_per_km,pipes_density,Terrain,elevation_m,Average elevation,0.051643285268542026,0.7659,0.7658999999999999
 breaks_per_km,pipes_density,Terrain,pct_flat,Nearly flat streets,0.06717592890078702,0.7038,0.7658999999999999
 breaks_per_km,pipes_density,Terrain,pct_low_lying,Low-lying streets,-0.13577328653742174,0.4152,0.7658999999999999
-breaks_per_km,pipes_density_311use,Demographic,median_household_income,Median household income,-0.021492739130389654,0.9149,0.9149
-breaks_per_km,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,0.03624526084209947,0.8257,0.9149
-breaks_per_km,pipes_density_311use,Demographic,unemployment_rate,Unemployment,-0.32205664491872804,0.1558,0.3635333333333333
-breaks_per_km,pipes_density_311use,Demographic,pct_university_plus,University degree,0.27092214541970355,0.2911,0.509425
-breaks_per_km,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.3788646356859778,0.0018,0.0252
-breaks_per_km,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.08505220611241984,0.705,0.8972727272727272
-breaks_per_km,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,0.21507051394376434,0.2072,0.4144
-breaks_per_km,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,0.3600195631596863,0.0656,0.30613333333333337
-breaks_per_km,pipes_density_311use,Demographic,pct_vm_black,Black,-0.18890652716041095,0.4555,0.6377
-breaks_per_km,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.17665754245053814,0.3879,0.6034
-breaks_per_km,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.36919627115160875,0.0553,0.30613333333333337
-breaks_per_km,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,-0.15181994542513255,0.8692,0.9149
-breaks_per_km,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.2461272838861478,0.1302,0.3635333333333333
-breaks_per_km,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,0.36033727859372794,0.1239,0.3635333333333333
-breaks_per_km,pipes_density_311use,Terrain,elevation_m,Average elevation,0.037359486663855454,0.8311,0.8310999999999998
-breaks_per_km,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,0.06146619057912987,0.7252,0.8310999999999998
-breaks_per_km,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,-0.13519202157723265,0.4064,0.8310999999999998
+breaks_per_km,pipes_density_311use,Demographic,median_household_income,Median household income,-0.041633961993145646,0.8332,0.8821
+breaks_per_km,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,0.055878063671826975,0.735,0.8574999999999999
+breaks_per_km,pipes_density_311use,Demographic,unemployment_rate,Unemployment,-0.31585067494499697,0.1663,0.3880333333333333
+breaks_per_km,pipes_density_311use,Demographic,pct_university_plus,University degree,0.26376790431014796,0.302,0.5285
+breaks_per_km,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.38924289577461296,0.0018,0.0252
+breaks_per_km,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.0939292369876012,0.6698,0.8524727272727272
+breaks_per_km,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,0.2175586294038411,0.2061,0.4122
+breaks_per_km,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,0.3515999249741246,0.0799,0.31248
+breaks_per_km,pipes_density_311use,Demographic,pct_vm_black,Black,-0.18186570723122988,0.468,0.6552
+breaks_per_km,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.17635258054568825,0.3845,0.5981111111111111
+breaks_per_km,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.3626744035274145,0.0577,0.31248
+breaks_per_km,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,-0.14220157459708851,0.8821,0.8821
+breaks_per_km,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.2514775723786033,0.1078,0.31248
+breaks_per_km,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,0.3720070778393052,0.1116,0.31248
+breaks_per_km,pipes_density_311use,Terrain,elevation_m,Average elevation,0.04537254265473577,0.7948,0.7948
+breaks_per_km,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,0.0647143309470176,0.7134,0.7948
+breaks_per_km,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,-0.13598213487015182,0.4092,0.7948
 flood_per_1k,none,Demographic,median_household_income,Median household income,0.49626497533474295,0.0121,0.03388
 flood_per_1k,none,Demographic,pct_low_income_lim_at,Low income,-0.6571287633488108,0.0003,0.0014
 flood_per_1k,none,Demographic,unemployment_rate,Unemployment,-0.5096546863988725,0.0003,0.0014
@@ -84,23 +84,23 @@ flood_per_1k,pipes_density,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.3
 flood_per_1k,pipes_density,Terrain,elevation_m,Average elevation,-0.2836722980133557,0.0519,0.1557
 flood_per_1k,pipes_density,Terrain,pct_flat,Nearly flat streets,-0.111308998471513,0.3517,0.52755
 flood_per_1k,pipes_density,Terrain,pct_low_lying,Low-lying streets,0.05772504445953719,0.6882,0.6882
-flood_per_1k,pipes_density_311use,Demographic,median_household_income,Median household income,-0.07969665104131105,0.6741,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,-0.0764063857904636,0.5827,0.9051
-flood_per_1k,pipes_density_311use,Demographic,unemployment_rate,Unemployment,-0.18186607508818337,0.3213,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_university_plus,University degree,0.14266673748824094,0.4955,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.15164385016099924,0.3371,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.03341346273056772,0.854,0.9196923076923077
-flood_per_1k,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,0.27592052585056076,0.0121,0.1694
-flood_per_1k,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,0.2826808245860173,0.0942,0.6594
-flood_per_1k,pipes_density_311use,Demographic,pct_vm_black,Black,0.00436081505962262,0.9824,0.9824
-flood_per_1k,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.24570206528121794,0.3291,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.12223460757761641,0.4229,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.06843238185381252,0.7175,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.19959397430127912,0.5696,0.9051
-flood_per_1k,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,0.05290530671465964,0.7758,0.9051
-flood_per_1k,pipes_density_311use,Terrain,elevation_m,Average elevation,-0.028966686839056184,0.7924,0.8967
-flood_per_1k,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,-0.015127066463367164,0.8967,0.8967
-flood_per_1k,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,0.0827401217472293,0.6354,0.8967
+flood_per_1k,pipes_density_311use,Demographic,median_household_income,Median household income,-0.1262624710184304,0.4967,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,-0.03927817534107404,0.7736,0.8046
+flood_per_1k,pipes_density_311use,Demographic,unemployment_rate,Unemployment,-0.12368105036198727,0.4742,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_university_plus,University degree,0.11329466528833447,0.561,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.13461201125287126,0.3917,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.05531967189056966,0.761,0.8046
+flood_per_1k,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,0.24569002026229153,0.0195,0.273
+flood_per_1k,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,0.23797518414367694,0.1564,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_vm_black,Black,0.05156447027652533,0.8046,0.8046
+flood_per_1k,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.2576765963990743,0.3138,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.09132772848507606,0.5551,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.11406377505384482,0.5572,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.20926268906345175,0.5403,0.7854000000000001
+flood_per_1k,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,0.047447772142510745,0.8044,0.8046
+flood_per_1k,pipes_density_311use,Terrain,elevation_m,Average elevation,-0.024666510354742703,0.8222,0.8222
+flood_per_1k,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,-0.042240596446650194,0.721,0.8222
+flood_per_1k,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,0.11495398682569871,0.5239,0.8222
 basement_per_1k,none,Demographic,median_household_income,Median household income,0.15475687103594077,0.4922,0.7656444444444445
 basement_per_1k,none,Demographic,pct_low_income_lim_at,Low income,-0.44020015614292907,0.0375,0.10500000000000001
 basement_per_1k,none,Demographic,unemployment_rate,Unemployment,-0.36603241719520796,0.0866,0.20206666666666664
@@ -135,23 +135,23 @@ basement_per_1k,pipes_density,Demographic,pct_vm_middle_eastern,Middle Eastern,-
 basement_per_1k,pipes_density,Terrain,elevation_m,Average elevation,-0.06425836303009516,0.6706,0.9809
 basement_per_1k,pipes_density,Terrain,pct_flat,Nearly flat streets,0.143000758155759,0.3484,0.9809
 basement_per_1k,pipes_density,Terrain,pct_low_lying,Low-lying streets,0.0033225843873039805,0.9809,0.9809
-basement_per_1k,pipes_density_311use,Demographic,median_household_income,Median household income,-0.46375673883974455,0.074,0.18859999999999996
-basement_per_1k,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,0.26023910983056875,0.1895,0.331625
-basement_per_1k,pipes_density_311use,Demographic,unemployment_rate,Unemployment,0.2981465915611479,0.2329,0.3622888888888889
-basement_per_1k,pipes_density_311use,Demographic,pct_university_plus,University degree,-0.5683397708938356,0.0208,0.15610000000000002
-basement_per_1k,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.017621322711480068,0.9087,0.9087
-basement_per_1k,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.4238167441073697,0.0943,0.18859999999999996
-basement_per_1k,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,-0.1378060842796197,0.3519,0.49266
-basement_per_1k,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,-0.135134165371843,0.6302,0.678676923076923
-basement_per_1k,pipes_density_311use,Demographic,pct_vm_black,Black,0.40349545868525305,0.0913,0.18859999999999996
-basement_per_1k,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.5804542735270771,0.0223,0.15610000000000002
-basement_per_1k,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.19512196405597623,0.4239,0.49455
-basement_per_1k,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.39602603425798927,0.0556,0.18859999999999996
-basement_per_1k,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.37829844982797917,0.3993,0.49455
-basement_per_1k,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.36918567159148374,0.0574,0.18859999999999996
-basement_per_1k,pipes_density_311use,Terrain,elevation_m,Average elevation,0.14491347834614624,0.2731,0.40965
-basement_per_1k,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,0.2564675590097755,0.0425,0.1275
-basement_per_1k,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,-0.006167707622159697,0.9706,0.9706
+basement_per_1k,pipes_density_311use,Demographic,median_household_income,Median household income,-0.49852244158140296,0.0481,0.14723333333333335
+basement_per_1k,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,0.2856278628495155,0.1429,0.250075
+basement_per_1k,pipes_density_311use,Demographic,unemployment_rate,Unemployment,0.3368759854323868,0.1636,0.2544888888888889
+basement_per_1k,pipes_density_311use,Demographic,pct_university_plus,University degree,-0.5885819294284516,0.014,0.1176
+basement_per_1k,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.012141264885960191,0.9402,0.9402
+basement_per_1k,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.4375570970197526,0.0814,0.1628
+basement_per_1k,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,-0.15031029778826727,0.2828,0.39592
+basement_per_1k,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,-0.16416131477734644,0.5632,0.6065230769230769
+basement_per_1k,pipes_density_311use,Demographic,pct_vm_black,Black,0.4317019205467532,0.0631,0.14723333333333335
+basement_per_1k,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.5869254918612229,0.0177,0.1176
+basement_per_1k,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.18199935881520704,0.4635,0.5407500000000001
+basement_per_1k,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.4241918343136845,0.0252,0.1176
+basement_per_1k,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.3844533993827644,0.3748,0.47701818181818184
+basement_per_1k,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.36995680514286217,0.0558,0.14723333333333335
+basement_per_1k,pipes_density_311use,Terrain,elevation_m,Average elevation,0.14824135472843947,0.257,0.3855
+basement_per_1k,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,0.2449019545029333,0.0479,0.1437
+basement_per_1k,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,0.007928830969534305,0.9616,0.9616000000000001
 storm_per_1k,none,Demographic,median_household_income,Median household income,0.08174770965468645,0.6074,0.8683818181818183
 storm_per_1k,none,Demographic,pct_low_income_lim_at,Low income,-0.3775459872650772,0.0265,0.371
 storm_per_1k,none,Demographic,unemployment_rate,Unemployment,-0.37660324171952086,0.1563,0.54705
@@ -186,23 +186,23 @@ storm_per_1k,pipes_density,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.2
 storm_per_1k,pipes_density,Terrain,elevation_m,Average elevation,0.049376575049902456,0.68,0.68
 storm_per_1k,pipes_density,Terrain,pct_flat,Nearly flat streets,0.11731083291653999,0.3479,0.5218499999999999
 storm_per_1k,pipes_density,Terrain,pct_low_lying,Low-lying streets,-0.14022661570102632,0.1556,0.4668
-storm_per_1k,pipes_density_311use,Demographic,median_household_income,Median household income,-0.16931363541345726,0.737,0.8879
-storm_per_1k,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,-0.1707017478635673,0.277,0.6463333333333333
-storm_per_1k,pipes_density_311use,Demographic,unemployment_rate,Unemployment,-0.3279304073478001,0.1,0.37492
-storm_per_1k,pipes_density_311use,Demographic,pct_university_plus,University degree,-0.11187468449018327,0.7869,0.8879
-storm_per_1k,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.31307622186933964,0.1274,0.37492
-storm_per_1k,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.271383392401956,0.613,0.8879
-storm_per_1k,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,0.08963009137118151,0.4759,0.8328249999999999
-storm_per_1k,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,0.40304959650073036,0.1339,0.37492
-storm_per_1k,pipes_density_311use,Demographic,pct_vm_black,Black,0.10892435163682576,0.842,0.8879
-storm_per_1k,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.5571608707317622,0.3929,0.7858
-storm_per_1k,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.5247996051604349,0.0675,0.37492
-storm_per_1k,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.03084744326474837,0.8879,0.8879
-storm_per_1k,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.6970400896548421,0.1161,0.37492
-storm_per_1k,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.1661790197123367,0.8374,0.8879
-storm_per_1k,pipes_density_311use,Terrain,elevation_m,Average elevation,0.13852585026030947,0.2101,0.2593
-storm_per_1k,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,0.15293191303081646,0.2593,0.2593
-storm_per_1k,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,-0.14839174930246038,0.2084,0.2593
+storm_per_1k,pipes_density_311use,Demographic,median_household_income,Median household income,-0.19828154583873084,0.6943,0.8498
+storm_per_1k,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,-0.1529960816143872,0.3291,0.7604
+storm_per_1k,pipes_density_311use,Demographic,unemployment_rate,Unemployment,-0.3151269480610288,0.1108,0.3948
+storm_per_1k,pipes_density_311use,Demographic,pct_university_plus,University degree,-0.12625003493546483,0.7819,0.8498
+storm_per_1k,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,0.31987595138970915,0.1128,0.3948
+storm_per_1k,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.2849622605419314,0.5898,0.8498
+storm_per_1k,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,0.08675934704826888,0.4891,0.8498
+storm_per_1k,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,0.3921365973006811,0.1449,0.40571999999999997
+storm_per_1k,pipes_density_311use,Demographic,pct_vm_black,Black,0.1272808508262132,0.83,0.8498
+storm_per_1k,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.5621013930440774,0.3802,0.7604
+storm_per_1k,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,-0.5186013879210442,0.0722,0.3948
+storm_per_1k,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.04925866988873353,0.8229,0.8498
+storm_per_1k,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.7073610119479137,0.0916,0.3948
+storm_per_1k,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.1578368752055829,0.8498,0.8498
+storm_per_1k,pipes_density_311use,Terrain,elevation_m,Average elevation,0.14643138705314082,0.1908,0.2575
+storm_per_1k,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,0.15090458498425846,0.2575,0.2575
+storm_per_1k,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,-0.14369832965070467,0.2242,0.2575
 reports_per_break,none,Demographic,median_household_income,Median household income,-0.0023960535588442473,0.9923,0.9923
 reports_per_break,none,Demographic,pct_low_income_lim_at,Low income,-0.06786947652347755,0.6943,0.7628923076923078
 reports_per_break,none,Demographic,unemployment_rate,Unemployment,-0.34770965468639886,0.2833,0.6610333333333333
@@ -237,20 +237,20 @@ reports_per_break,pipes_density,Demographic,pct_vm_middle_eastern,Middle Eastern
 reports_per_break,pipes_density,Terrain,elevation_m,Average elevation,-0.2920299635096425,0.1023,0.3069
 reports_per_break,pipes_density,Terrain,pct_flat,Nearly flat streets,-0.08893749783233067,0.5734,0.5734
 reports_per_break,pipes_density,Terrain,pct_low_lying,Low-lying streets,0.11207172718500522,0.5603,0.5734
-reports_per_break,pipes_density_311use,Demographic,median_household_income,Median household income,-0.10379752905519042,0.4698,0.5480999999999999
-reports_per_break,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,0.03189879126295281,0.833,0.897076923076923
-reports_per_break,pipes_density_311use,Demographic,unemployment_rate,Unemployment,0.18484592969323457,0.2526,0.44957500000000006
-reports_per_break,pipes_density_311use,Demographic,pct_university_plus,University degree,-0.22210436389824692,0.1212,0.4242
-reports_per_break,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,-0.08526979775375262,0.4418,0.5480999999999999
-reports_per_break,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.17430352719999137,0.2569,0.44957500000000006
-reports_per_break,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,-0.37536250687736455,0.0081,0.05740000000000001
-reports_per_break,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,-0.17177677909454575,0.2256,0.44957500000000006
-reports_per_break,pipes_density_311use,Demographic,pct_vm_black,Black,0.37180769736148445,0.0082,0.05740000000000001
-reports_per_break,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.017381941407970794,0.9095,0.9095000000000001
-reports_per_break,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,0.14204686680126696,0.4148,0.5480999999999999
-reports_per_break,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.1890206941549648,0.3089,0.4805111111111111
-reports_per_break,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.11769979916704341,0.2337,0.44957500000000006
-reports_per_break,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.34553532290616523,0.0355,0.16566666666666666
-reports_per_break,pipes_density_311use,Terrain,elevation_m,Average elevation,-0.269890742273333,0.206,0.618
-reports_per_break,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,-0.07539041753898496,0.6311,0.6311
-reports_per_break,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,0.11106805735000112,0.5527,0.6311
+reports_per_break,pipes_density_311use,Demographic,median_household_income,Median household income,-0.08826711713277828,0.5318,0.6204333333333334
+reports_per_break,pipes_density_311use,Demographic,pct_low_income_lim_at,Low income,0.015062651028723804,0.9208,0.9208
+reports_per_break,pipes_density_311use,Demographic,unemployment_rate,Unemployment,0.17716464631973922,0.2728,0.4774
+reports_per_break,pipes_density_311use,Demographic,pct_university_plus,University degree,-0.21545166724883985,0.1287,0.45045
+reports_per_break,pipes_density_311use,Demographic,pct_apartment,Lives in apartment,-0.09817531742445078,0.3807,0.53298
+reports_per_break,pipes_density_311use,Demographic,pct_single_parent,Single-parent families,0.16715593938356155,0.272,0.4774
+reports_per_break,pipes_density_311use,Demographic,pct_age_65_plus,Age 65 and over,-0.37810911920741236,0.0084,0.060200000000000004
+reports_per_break,pipes_density_311use,Demographic,pct_vm_not_visible_minority,Not a visible minority,-0.16025454016382867,0.2618,0.4774
+reports_per_break,pipes_density_311use,Demographic,pct_vm_black,Black,0.36843014806190716,0.0086,0.060200000000000004
+reports_per_break,pipes_density_311use,Demographic,pct_vm_east_asian,East Asian,-0.018033497453874073,0.9074,0.9208
+reports_per_break,pipes_density_311use,Demographic,pct_vm_south_asian,South Asian,0.13475508010649304,0.4518,0.5750181818181818
+reports_per_break,pipes_density_311use,Demographic,pct_vm_southeast_asian,Southeast Asian,0.18146630280067652,0.3323,0.5169111111111111
+reports_per_break,pipes_density_311use,Demographic,pct_vm_latin_american,Latin American,0.11270773124058196,0.2639,0.4774
+reports_per_break,pipes_density_311use,Demographic,pct_vm_middle_eastern,Middle Eastern,-0.3570504931741234,0.031,0.14466666666666667
+reports_per_break,pipes_density_311use,Terrain,elevation_m,Average elevation,-0.27737514506813615,0.1893,0.5679
+reports_per_break,pipes_density_311use,Terrain,pct_flat,Nearly flat streets,-0.0797153723853275,0.6106,0.6106
+reports_per_break,pipes_density_311use,Terrain,pct_low_lying,Low-lying streets,0.11313937578178766,0.5457,0.6106

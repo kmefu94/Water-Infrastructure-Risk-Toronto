@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370" role="img" font-family="Segoe UI, Helvetica, Arial, sans-serif"><title>Poorer wards look safer per resident, but about the same per 311 request</title>
+<rect width="900" height="370" fill="white"/>
+<text x="24.0" y="34.0" font-size="19" fill="#191919" text-anchor="start" font-weight="600">Poorer wards look safer per resident, but about the same per 311 request</text>
+<text x="24.0" y="354.0" font-size="12.5" fill="#666666" text-anchor="start">Street flooding reports, 44 Toronto wards, 2010 to 2016. Wards grouped by share of people on low incomes.</text>
+<text x="230.0" y="74.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Per 1,000 residents a year</text>
+<line x1="40.0" y1="310.0" x2="420.0" y2="310.0" stroke="#666666" stroke-width="1"/>
+<path d="M65.0,310.0 V124.0 Q65.0,120.0 69.0,120.0 H141.0 Q145.0,120.0 145.0,124.0 V310.0 Z" fill="#257de0"/>
+<text x="105.0" y="112.0" font-size="14" fill="#191919" text-anchor="middle">1.5</text>
+<text x="105.0" y="330.0" font-size="13" fill="#191919" text-anchor="middle">Wealthiest third</text>
+<path d="M190.0,310.0 V169.2 Q190.0,165.2 194.0,165.2 H266.0 Q270.0,165.2 270.0,169.2 V310.0 Z" fill="#257de0"/>
+<text x="230.0" y="157.2" font-size="14" fill="#191919" text-anchor="middle">1.2</text>
+<text x="230.0" y="330.0" font-size="13" fill="#191919" text-anchor="middle">Middle third</text>
+<path d="M315.0,310.0 V194.6 Q315.0,190.6 319.0,190.6 H391.0 Q395.0,190.6 395.0,194.6 V310.0 Z" fill="#257de0"/>
+<text x="355.0" y="182.6" font-size="14" fill="#191919" text-anchor="middle">1.0</text>
+<text x="355.0" y="330.0" font-size="13" fill="#191919" text-anchor="middle">Poorest third</text>
+<text x="670.0" y="74.0" font-size="14" fill="#191919" text-anchor="middle" font-weight="600">Per 1,000 non-water 311 requests</text>
+<line x1="480.0" y1="310.0" x2="860.0" y2="310.0" stroke="#666666" stroke-width="1"/>
+<path d="M505.0,310.0 V124.0 Q505.0,120.0 509.0,120.0 H581.0 Q585.0,120.0 585.0,124.0 V310.0 Z" fill="#257de0"/>
+<text x="545.0" y="112.0" font-size="14" fill="#191919" text-anchor="middle">11.9</text>
+<text x="545.0" y="330.0" font-size="13" fill="#191919" text-anchor="middle">Wealthiest third</text>
+<path d="M630.0,310.0 V140.8 Q630.0,136.8 634.0,136.8 H706.0 Q710.0,136.8 710.0,140.8 V310.0 Z" fill="#257de0"/>
+<text x="670.0" y="128.8" font-size="14" fill="#191919" text-anchor="middle">10.9</text>
+<text x="670.0" y="330.0" font-size="13" fill="#191919" text-anchor="middle">Middle third</text>
+<path d="M755.0,310.0 V132.9 Q755.0,128.9 759.0,128.9 H831.0 Q835.0,128.9 835.0,132.9 V310.0 Z" fill="#257de0"/>
+<text x="795.0" y="120.9" font-size="14" fill="#191919" text-anchor="middle">11.3</text>
+<text x="795.0" y="330.0" font-size="13" fill="#191919" text-anchor="middle">Poorest third</text>
+</svg>

@@ -23,21 +23,21 @@ Without 2013,Street flooding,5 to 10 mm,213,10.99531,7.31607,16.77943
 Without 2013,Street flooding,10 to 25 mm,215,24.07442,15.98807,35.22346
 Without 2013,Street flooding,25 to 50 mm,64,31.42188,25.68454,37.44029
 Without 2013,Street flooding,Over 50 mm,5,83.0,17.8425,137.0
-All days,Blocked sewer line,No rain,888,21.76351,20.74094,22.86213
-All days,Blocked sewer line,Up to 5 mm,918,25.36492,23.01837,29.87248
-All days,Blocked sewer line,5 to 10 mm,260,25.84615,24.34901,27.42928
-All days,Blocked sewer line,10 to 25 mm,253,34.32016,31.33867,37.57298
-All days,Blocked sewer line,25 to 50 mm,84,54.5,45.90321,63.64845
-All days,Blocked sewer line,Over 50 mm,9,357.66667,64.25,816.675
-All days,Garbage and recycling,No rain,888,436.14414,409.2547,464.20748
-All days,Garbage and recycling,Up to 5 mm,918,399.63508,377.822,423.72101
-All days,Garbage and recycling,5 to 10 mm,260,419.17692,379.81887,461.63282
-All days,Garbage and recycling,10 to 25 mm,253,423.81818,385.86008,462.44641
-All days,Garbage and recycling,25 to 50 mm,84,444.88095,382.61224,513.93298
-All days,Garbage and recycling,Over 50 mm,9,421.33333,216.60455,575.32917
-All days,All other non-water requests,No rain,888,396.96734,345.72956,447.15948
-All days,All other non-water requests,Up to 5 mm,918,385.61002,352.21501,420.39409
-All days,All other non-water requests,5 to 10 mm,260,407.91154,364.97121,448.34561
-All days,All other non-water requests,10 to 25 mm,253,461.97628,408.24946,520.59615
-All days,All other non-water requests,25 to 50 mm,84,469.44048,387.04192,559.68987
-All days,All other non-water requests,Over 50 mm,9,483.55556,284.76889,637.8
+All days,Blocked sewer line,No rain,888,20.96059,20.00619,21.98086
+All days,Blocked sewer line,Up to 5 mm,918,24.27342,22.14794,28.22876
+All days,Blocked sewer line,5 to 10 mm,260,24.92692,23.47779,26.47015
+All days,Blocked sewer line,10 to 25 mm,253,33.09486,30.22444,36.17756
+All days,Blocked sewer line,25 to 50 mm,84,52.63095,44.42244,61.47914
+All days,Blocked sewer line,Over 50 mm,9,313.88889,62.0,697.95556
+All days,Garbage and recycling,No rain,888,406.49099,380.20942,433.72659
+All days,Garbage and recycling,Up to 5 mm,918,370.69935,349.03648,394.39633
+All days,Garbage and recycling,5 to 10 mm,260,391.58846,354.93511,430.79009
+All days,Garbage and recycling,10 to 25 mm,253,396.01186,359.80536,433.68055
+All days,Garbage and recycling,25 to 50 mm,84,416.14286,357.8711,479.60981
+All days,Garbage and recycling,Over 50 mm,9,371.11111,201.53542,493.875
+All days,All other non-water requests,No rain,888,374.7027,326.36972,421.45841
+All days,All other non-water requests,Up to 5 mm,918,364.48802,332.93019,397.28183
+All days,All other non-water requests,5 to 10 mm,260,387.6,347.30289,425.76031
+All days,All other non-water requests,10 to 25 mm,253,439.27273,387.22188,495.11154
+All days,All other non-water requests,25 to 50 mm,84,448.82143,368.24345,535.72759
+All days,All other non-water requests,Over 50 mm,9,457.77778,271.59438,602.8625

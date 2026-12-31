@@ -85,10 +85,10 @@ def ward_table(wards):
     req = req[(req["ward_model"] == 44) & req["creation_date"].str[:4].astype(int).between(FIRST_YEAR, LAST_YEAR)]
     t["flood_requests"] = req[req["service_request_type"].isin(FLOOD_TYPES)].groupby("ward_num").size()
 
-    # every 311 request of any kind: how much each ward uses 311 at all
+    # every 311 request of any kind: how much each ward uses 311 at all. Cancelled ones are left out, as in the cleaned file
     total = 0
-    for part in pd.read_csv(CLEAN / "311/explore_311.csv", usecols=["creation_date", "ward"], dtype=str, chunksize=500_000):
-        part = part[part["creation_date"].str[:4].astype(int).between(FIRST_YEAR, LAST_YEAR)]
+    for part in pd.read_csv(CLEAN / "311/explore_311.csv", usecols=["creation_date", "ward", "status"], dtype=str, chunksize=500_000):
+        part = part[(part["status"] != "Cancelled") & part["creation_date"].str[:4].astype(int).between(FIRST_YEAR, LAST_YEAR)]
         nums = pd.to_numeric(part["ward"].str.extract(r"\((\d+)\)")[0])
         total = nums.value_counts().add(total, fill_value=0)
     t["all_311"] = total

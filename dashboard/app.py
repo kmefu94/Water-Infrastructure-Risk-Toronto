@@ -39,7 +39,7 @@ CONTROL_NAMES = {
 @st.cache_data
 def load(built):        # built: file times, so rebuilt tables are read again
     names = ["ward_risk", "demographic_links", "area_test", "ward_month", "break_backtest", "break_scores", "break_scenarios", "flood_by_rain", "income_terrain", "ward_census",
-             "check_links", "check_rates", "check_rain", "check_forecast", "check_intervals", "check_wards"]
+             "check_links", "check_rates", "check_rain", "check_forecast", "check_intervals", "check_wards", "check_counts"]
     tables = {n: pd.read_csv(DATA / f"{n}.csv") for n in names}
     for t in tables.values():
         if "ward_name" in t:        # two wards share each name, the number tells them apart
@@ -118,7 +118,7 @@ def key_row(items):
 
 
 st.set_page_config(page_title="Toronto water infrastructure risk", layout="wide")
-needed = ["ward_risk.csv", "income_terrain.csv", "flood_by_rain.csv", "break_scenarios.csv", "ward_month.csv", "check_links.csv", "check_wards.csv"]
+needed = ["ward_risk.csv", "income_terrain.csv", "flood_by_rain.csv", "break_scenarios.csv", "ward_month.csv", "check_links.csv", "check_wards.csv", "check_counts.csv"]
 if not all((DATA / n).exists() for n in needed):
     st.error("Data tables are missing. Run build_dashboard_data.py, analyze_demographics.py, train_break_model.py and robustness_checks.py in pipeline/ first.")
     st.stop()
@@ -132,6 +132,7 @@ def link(outcome, measure, controls):
 
 
 st.title("Toronto water infrastructure risk: separating complaints from actual risk")
+st.warning("**Historical data, 2010 to 2016. Not current conditions.** It counts complaints, not measured floods, across Toronto's old 44 wards.")
 simple, details = st.tabs(["The short version", "Details"])
 
 with simple:
@@ -143,17 +144,23 @@ with simple:
     few, many = thirds.loc["Fewest low incomes"], thirds.loc["Most low incomes"]
     less = lambda col: 1 - many[col] / few[col]
 
+    rainy = rain.iloc[4]
     st.markdown("### Flooding complaints alone cannot show where Toronto really floods.")
-    st.markdown("Residents report problems to the city through its **311** service. We compared 44 areas, called wards, from 2010 to 2016. "
-                "Poorer wards report less street flooding, but they also contact the city less about everything else.")
     a, b, c = st.columns(3)
-    a.metric("Street flooding reports per resident", f"{less('street_per_1k_people'):.0%} lower")
-    a.caption("In the poorest third of wards, compared with the wealthiest third.")
-    b.metric("Same reports, per non-water 311 request", f"{less('street_per_1k_non_water'):.0%} lower")
-    b.caption("Compared with how much each area uses 311 for other things, the gap nearly closes.")
-    c.metric("Rain over 50 mm in two days", f"{rain.iloc[5]['per_day'] / rain.iloc[0]['per_day']:.0f} times the reports")
-    c.caption(f"Compared with dry days. Based on only {rain.iloc[5]['days']:.0f} days, so it is rough.")
-    st.caption("\"Poorest\" means the largest share of people on low incomes. \"Wealthiest\" means the smallest share.")
+    a.metric("Street flooding reports per resident", f"{less('street_per_1k_people'):.0%} lower", help="Reports made to 311, the city's phone and online service for problems.")
+    a.caption("Poorest third of wards, against the wealthiest third.")
+    b.metric("Per non-water 311 request", f"{less('street_per_1k_non_water'):.0%} lower")
+    b.caption("Same reports, against other 311 use.")
+    c.metric("After 25 to 50 mm of rain", f"{rainy['per_day'] / rain.iloc[0]['per_day']:.0f} times the reports")
+    c.caption("Whole city, against dry days.")
+    st.markdown(f"""
+- **Poorer areas may report less, not flood less.** They contact the city less about everything, so the flooding gap nearly closes. This is not proven.
+- **Heavy rain drives reports.** Light rain barely changes them.
+- **Height of the land shows no reliable link** to flooding reports, using ward averages.
+- **Water main breaks are hard to predict ahead.** Without knowing the weather, our model is no better than past averages.
+- **What to do:** never rank areas by complaints alone. Check some streets for real flooding.
+""")
+    st.caption("\"Poorest\" means the largest share of people on low incomes. \"Wealthiest\" means the smallest share. The four sections below give the evidence.")
 
     # ---------------------------------------------------------------- 1
     st.header("1. What do residents report?")
@@ -241,7 +248,7 @@ with simple:
         draw(fig, "simple_rain")
         st.caption("Days in each group: " + ", ".join(f"{b} {n:.0f}" for b, n in zip(s["rain_two_days"], s["days"])) + ". Lines show the likely range.")
     with right:
-        st.markdown("**Is it the rain, or do people just call more?**")
+        st.markdown("**Is it the rain, or do people just contact the city more?**")
         fig = go.Figure()
         for name, color in [("Street flooding", BLUE), ("Blocked sewer line", ORANGE), ("Garbage and recycling", INK_SOFT)]:
             s = rain[(rain["days_used"] == "All days") & (rain["request_group"] == name)].iloc[:5]
@@ -323,6 +330,25 @@ with simple:
 | **Which water mains to fix first** | A ward's past breaks are as good a guide as our model | Choosing single pipes. The records do not say which pipe broke |
 | **How many repair crews for winter** | Cold winters bring far more breaks, so keep spare capacity | A firm number months ahead |
 | **What to measure next** | Check a sample of streets for flooding, reported or not | Settling the question with more complaint data |
+""")
+
+    # ----------------------------------------------------------------
+    st.header("What this data cannot tell you")
+    st.markdown("""
+| Data | Years covered | Watch out for |
+|---|---|---|
+| **311 reports** | 2010 to 2016 | Shows who contacted the city, not every flood |
+| **Water main breaks** | 2010 to 2016, and earlier years for past averages | The City file stops in 2016. Nothing newer was found |
+| **Break prediction test** | 2013 to 2016 | Four years only, so results could differ in other years |
+| **Income and residents** | Average of 2011 and 2016 | Areas may have changed since |
+| **Height of the land** | 2023 survey | A ward average hides low streets inside high wards |
+| **Pipes** | As they are today | Replaced pipes show their new age, not the old one |
+""")
+    st.markdown("""
+- **Not for today's decisions on their own.** Pipes, drains, residents and weather may all have changed since 2016.
+- **Not for streets or homes.** Each number covers a whole ward of about 60,000 people.
+- **Not proof of cause.** Two things can move together for other reasons.
+- **Small sample.** With 44 wards, weak links can be missed.
 """)
 
     # ----------------------------------------------------------------
@@ -615,5 +641,10 @@ with tab_limits:
 - **2018 onward is left out.** The city moved to 25 wards; the two maps cannot be converted safely.
 - **2011 income comes from a voluntary survey.** It is less reliable than 2016.
 """)
+    st.subheader("Where the counts come from")
+    st.markdown("Every total on this page, traced from the source files. Cancelled requests are left out of all 311 counts. "
+                "The rain charts use fewer reports, because some days have no rain reading.")
+    st.dataframe(T["check_counts"].rename(columns={"what": "Count", "step": "Step", "records": "Records"}), hide_index=True, height=528,
+                 column_config={"Records": st.column_config.NumberColumn(format="localized")})
     st.subheader("Ward table")
     st.dataframe(wards, hide_index=True)

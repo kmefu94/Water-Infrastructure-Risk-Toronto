@@ -9,6 +9,7 @@ Output: check_links.csv      income and elevation links under different 311 cont
         check_forecast.csv   break forecast with features removed, and with weather not known ahead
         check_intervals.csv  city breaks a month with an 80% range
         check_wards.csv      wards furthest from their expected street flooding reports
+        check_counts.csv     how many records each step keeps, so every total can be traced
 """
 import sys
 import numpy as np
@@ -39,10 +40,18 @@ RAIN_GROUPS = {"flood": "Street flooding", "sewer": "Blocked sewer line", "garba
 def read_requests():
     """Requests per ward, year and group, and per day and group. A request can be in more than one group."""
     by_ward, by_day = 0, 0
-    use = ["creation_date", "ward", "service_request_type", "division"]
+    steps = dict.fromkeys(["all", "all_cancelled", "all_no_ward", "flood", "flood_cancelled"], 0)
+    use = ["creation_date", "ward", "service_request_type", "division", "status"]
     for part in pd.read_csv(CLEAN / "311/explore_311.csv", usecols=use, dtype=str, chunksize=500_000):
         part["year"] = part["creation_date"].str[:4].astype(int)
         part = part[part["year"].between(FIRST_YEAR, LAST_YEAR)]
+        cancelled, is_flood = part["status"] == "Cancelled", part["service_request_type"].isin(FLOOD_TYPES)
+        steps["all"] += len(part)
+        steps["all_cancelled"] += cancelled.sum()
+        steps["all_no_ward"] += (~cancelled & ~part["ward"].str.contains(r"\(\d+\)", na=False)).sum()
+        steps["flood"] += is_flood.sum()
+        steps["flood_cancelled"] += (is_flood & cancelled).sum()
+        part = part[~cancelled]         # the same rule for every count
         kind, division = part["service_request_type"].fillna(""), part["division"].fillna("")
         water = division.eq("Toronto Water") | kind.str.contains(WATER_WORDS, case=False)
         garbage = division.eq("Solid Waste Management Services")
@@ -53,13 +62,46 @@ def read_requests():
         by_ward = groups.groupby([ward, part["year"]]).sum().add(by_ward, fill_value=0)
         by_day = groups.groupby(pd.to_datetime(part["creation_date"].str[:10])).sum().add(by_day, fill_value=0)
 
-    # flooding from the cleaned file, like the rest of the dashboard: it drops repeats sent at the same second (1.6%)
+    # flooding from the cleaned file, like the rest of the dashboard: it also drops a few repeats sent at the same second
     flood = pd.read_csv(CLEAN / "311/311_requests_clean.csv", usecols=["creation_date", "ward_model", "ward_num", "service_request_type"])
     flood["year"] = flood["creation_date"].str[:4].astype(int)
     flood = flood[(flood["ward_model"] == 44) & flood["year"].between(FIRST_YEAR, LAST_YEAR) & flood["service_request_type"].isin(FLOOD_TYPES)]
     by_ward["flood"] = flood.groupby(["ward_num", "year"]).size().reindex(by_ward.index, fill_value=0)
     by_day["flood"] = flood.groupby(pd.to_datetime(flood["creation_date"].str[:10])).size().reindex(by_day.index, fill_value=0)
-    return by_ward, by_day
+    return by_ward, by_day, steps
+
+
+def count_trail(steps, t, rain):
+    """One row per step from the source files to the numbers shown."""
+    flood, every = int(t["flood_requests"].sum()), int(t["all_311"].sum())
+    month = pd.read_csv(OUT / "ward_month.csv").query("year <= @LAST_YEAR")
+    breaks = pd.read_csv(CLEAN / "watermain_breaks/watermain_breaks_clean.csv", usecols=["break_date"], parse_dates=["break_date"])
+    in_years = int(breaks["break_date"].dt.year.between(FIRST_YEAR, LAST_YEAR).sum())
+    shown = rain[(rain["days_used"] == "All days") & (rain["request_group"] == RAIN_GROUPS["flood"])]
+    rain_days, rain_reports = int(shown["days"].sum()), int(round((shown["days"] * shown["per_day"]).sum()))
+    all_days = (pd.Timestamp(LAST_YEAR, 12, 31) - pd.Timestamp(FIRST_YEAR, 1, 1)).days + 1
+    repeats = steps["flood"] - steps["flood_cancelled"] - flood
+
+    assert 0 <= repeats < 10, "unexplained gap in flooding reports"
+    assert steps["all"] - steps["all_cancelled"] - steps["all_no_ward"] == every, "unexplained gap in 311 requests"
+    assert flood == month["flood_requests"].sum() and in_years == t["breaks"].sum() == month["breaks"].sum(), "tables disagree"
+    rows = [
+        ("Street flooding reports", "In the 311 files", steps["flood"]),
+        ("Street flooding reports", "Cancelled, removed", -steps["flood_cancelled"]),
+        ("Street flooding reports", "Repeats at the same second, removed", -repeats),
+        ("Street flooding reports", "Used on this page", flood),
+        ("Street flooding reports in the rain charts", "Used on this page", flood),
+        ("Street flooding reports in the rain charts", f"On {all_days - rain_days} days with a missing rain reading, removed", rain_reports - flood),
+        ("Street flooding reports in the rain charts", f"Used, over {rain_days:,} of {all_days:,} days", rain_reports),
+        ("All 311 requests", "In the 311 files", steps["all"]),
+        ("All 311 requests", "Cancelled, removed", -steps["all_cancelled"]),
+        ("All 311 requests", "No ward given, removed", -steps["all_no_ward"]),
+        ("All 311 requests", "Used on this page", every),
+        ("Water main breaks", "In the City file, 1990 to 2016", len(breaks)),
+        ("Water main breaks", "Before 2010, removed", in_years - len(breaks)),
+        ("Water main breaks", "Used on this page", in_years),
+    ]
+    return pd.DataFrame(rows, columns=["what", "step", "records"])
 
 
 def ward_table(by_ward):
@@ -229,11 +271,12 @@ def odd_wards(t):
 
 
 def main():
-    by_ward, by_day = read_requests()
+    by_ward, by_day, steps = read_requests()
     t = ward_table(by_ward)
     scores, city = forecast_checks()
     tables = {"links": link_checks(t), "rates": rates(t), "rain": rain_checks(by_day), "forecast": scores,
               "intervals": city, "wards": odd_wards(t)}
+    tables["counts"] = count_trail(steps, t, tables["rain"])
     old = pd.read_csv(OUT / "flood_by_rain.csv")["complaints_per_day"]
     assert np.allclose(tables["rain"]["per_day"][:len(old)], old), "rain averages do not match flood_by_rain.csv"
     pd.set_option("display.width", 220, "display.max_columns", 30)
