@@ -160,7 +160,20 @@ with simple:
 - **Water main breaks are hard to predict ahead.** Without knowing the weather, our model is no better than past averages.
 - **What to do:** never rank areas by complaints alone. Check some streets for real flooding.
 """)
-    st.caption("\"Poorest\" means the largest share of people on low incomes. \"Wealthiest\" means the smallest share. The four sections below give the evidence.")
+    st.caption("\"Poorest\" means the largest share of people on low incomes. \"Wealthiest\" means the smallest share. The four numbered sections below give the evidence.")
+
+    st.header("What we set out to do")
+    st.markdown("""
+The goal was to find which parts of Toronto are most at risk of flooding, and whether income and other social factors help predict it.
+
+We could not find accurate flooding data. The best open data was 311 requests and the City's water main pipe and break records, so we used those as **stand-ins**.
+That changed what we could answer: 311 shows who reported a flood, not every place that flooded.
+
+**What we found along the way:**
+- **Income and flooding:** no clear evidence that income affects where it floods. This data cannot rule it in or out.
+- **Reporting:** how much an area uses 311 may shape what the city sees.
+- **Water main breaks:** the City confirms these, so they do not depend on 311 reports alone. They rise in cold months and show no clear link to ward income.
+""")
 
     # ---------------------------------------------------------------- 1
     st.header("1. What do residents report?")
