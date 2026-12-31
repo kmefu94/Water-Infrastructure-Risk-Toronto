@@ -1,0 +1,43 @@
+days_used,request_group,rain_two_days,days,per_day,low,high
+All days,Street flooding,No rain,888,5.28378,4.06784,6.8601
+All days,Street flooding,Up to 5 mm,918,5.27124,4.40845,6.34252
+All days,Street flooding,5 to 10 mm,260,11.76538,8.11136,17.17815
+All days,Street flooding,10 to 25 mm,253,23.03557,16.09379,32.94036
+All days,Street flooding,25 to 50 mm,84,32.53571,27.01176,38.19461
+All days,Street flooding,Over 50 mm,9,76.33333,39.83125,108.125
+May to October,Street flooding,No rain,533,4.51407,4.01411,5.02107
+May to October,Street flooding,Up to 5 mm,360,5.98889,5.13448,6.90371
+May to October,Street flooding,5 to 10 mm,131,9.1374,7.59007,10.79513
+May to October,Street flooding,10 to 25 mm,146,19.82192,14.67306,26.80485
+May to October,Street flooding,25 to 50 mm,56,28.08929,23.37921,33.25671
+May to October,Street flooding,Over 50 mm,8,75.25,31.97,111.83333
+November to April,Street flooding,No rain,355,6.43944,3.43713,10.15035
+November to April,Street flooding,Up to 5 mm,558,4.80824,3.55532,6.30109
+November to April,Street flooding,5 to 10 mm,129,14.43411,7.46455,25.31264
+November to April,Street flooding,10 to 25 mm,107,27.42056,14.03019,47.37193
+November to April,Street flooding,25 to 50 mm,28,41.42857,28.05874,52.80159
+November to April,Street flooding,Over 50 mm,1,85.0,85.0,85.0
+Without 2013,Street flooding,No rain,832,5.33413,4.0392,7.04093
+Without 2013,Street flooding,Up to 5 mm,727,5.42091,4.35572,6.58064
+Without 2013,Street flooding,5 to 10 mm,213,10.99531,7.31607,16.77943
+Without 2013,Street flooding,10 to 25 mm,215,24.07442,15.98807,35.22346
+Without 2013,Street flooding,25 to 50 mm,64,31.42188,25.68454,37.44029
+Without 2013,Street flooding,Over 50 mm,5,83.0,17.8425,137.0
+All days,Blocked sewer line,No rain,888,21.76351,20.74094,22.86213
+All days,Blocked sewer line,Up to 5 mm,918,25.36492,23.01837,29.87248
+All days,Blocked sewer line,5 to 10 mm,260,25.84615,24.34901,27.42928
+All days,Blocked sewer line,10 to 25 mm,253,34.32016,31.33867,37.57298
+All days,Blocked sewer line,25 to 50 mm,84,54.5,45.90321,63.64845
+All days,Blocked sewer line,Over 50 mm,9,357.66667,64.25,816.675
+All days,Garbage and recycling,No rain,888,436.14414,409.2547,464.20748
+All days,Garbage and recycling,Up to 5 mm,918,399.63508,377.822,423.72101
+All days,Garbage and recycling,5 to 10 mm,260,419.17692,379.81887,461.63282
+All days,Garbage and recycling,10 to 25 mm,253,423.81818,385.86008,462.44641
+All days,Garbage and recycling,25 to 50 mm,84,444.88095,382.61224,513.93298
+All days,Garbage and recycling,Over 50 mm,9,421.33333,216.60455,575.32917
+All days,All other non-water requests,No rain,888,396.96734,345.72956,447.15948
+All days,All other non-water requests,Up to 5 mm,918,385.61002,352.21501,420.39409
+All days,All other non-water requests,5 to 10 mm,260,407.91154,364.97121,448.34561
+All days,All other non-water requests,10 to 25 mm,253,461.97628,408.24946,520.59615
+All days,All other non-water requests,25 to 50 mm,84,469.44048,387.04192,559.68987
+All days,All other non-water requests,Over 50 mm,9,483.55556,284.76889,637.8

@@ -1,0 +1,41 @@
+outcome,measure,held_equal,r,r_low,r_high,p,p_adjusted
+flood_per_1k,pct_low_income_lim_at,Nothing,-0.65713,-0.82033,-0.41089,0.0003,0.006
+flood_per_1k,pct_low_income_lim_at,Pipes and density,-0.5577,-0.78111,-0.22784,0.0024,0.024
+flood_per_1k,pct_low_income_lim_at,"Pipes, density, all 311 requests",-0.07641,-0.49303,0.25961,0.5827,0.71188
+flood_per_1k,pct_low_income_lim_at,"Pipes, density, non-water 311 requests",-0.11579,-0.51916,0.23696,0.42,0.66314
+flood_per_1k,pct_low_income_lim_at,"Pipes, density, garbage requests only",-0.24508,-0.62199,0.15492,0.2991,0.59619
+flood_per_1k,high_earner,Nothing,0.53023,0.25945,0.73769,0.0034,0.0272
+flood_per_1k,high_earner,Pipes and density,0.5215,0.19923,0.74211,0.008,0.05333
+flood_per_1k,high_earner,"Pipes, density, all 311 requests",0.13265,-0.13694,0.43679,0.5239,0.676
+flood_per_1k,high_earner,"Pipes, density, non-water 311 requests",0.10466,-0.18279,0.44155,0.6051,0.71188
+flood_per_1k,high_earner,"Pipes, density, garbage requests only",0.29835,-0.04577,0.59874,0.2052,0.432
+flood_per_1k,elevation_m,Nothing,-0.35137,-0.58401,-0.05167,0.0979,0.23129
+flood_per_1k,elevation_m,Pipes and density,-0.28367,-0.5252,0.00353,0.0519,0.173
+flood_per_1k,elevation_m,"Pipes, density, all 311 requests",-0.02897,-0.38333,0.30775,0.7924,0.83411
+flood_per_1k,elevation_m,"Pipes, density, non-water 311 requests",-0.02871,-0.37634,0.30493,0.769,0.83135
+flood_per_1k,elevation_m,"Pipes, density, garbage requests only",-0.24541,-0.50836,0.07825,0.0971,0.23129
+basement_per_1k,pct_low_income_lim_at,Nothing,-0.4402,-0.63268,-0.18868,0.0375,0.173
+basement_per_1k,high_earner,Nothing,0.20691,-0.09191,0.46125,0.4308,0.66314
+basement_per_1k,elevation_m,Nothing,-0.32713,-0.60308,0.00142,0.498,0.664
+basement_per_1k_houses,pct_low_income_lim_at,Nothing,-0.17154,-0.4363,0.11004,0.313,0.59619
+basement_per_1k_houses,high_earner,Nothing,0.21367,-0.09757,0.49387,0.4642,0.66314
+basement_per_1k_houses,elevation_m,Nothing,-0.55983,-0.76788,-0.31263,0.0502,0.173
+flood_no_2013,pct_low_income_lim_at,Nothing,-0.65205,-0.81715,-0.39917,0.0002,0.006
+flood_no_2013,high_earner,Nothing,0.54545,0.26957,0.7546,0.0018,0.024
+flood_no_2013,elevation_m,Nothing,-0.35715,-0.58673,-0.06279,0.0983,0.23129
+basement_no_2013,pct_low_income_lim_at,Nothing,-0.3896,-0.59253,-0.12229,0.0645,0.19846
+basement_no_2013,high_earner,Nothing,0.22128,-0.08477,0.47137,0.4335,0.66314
+basement_no_2013,elevation_m,Nothing,-0.34644,-0.61181,-0.02688,0.3467,0.63036
+basement_houses_no_2013,pct_low_income_lim_at,Nothing,-0.09141,-0.36141,0.19585,0.5934,0.71188
+basement_houses_no_2013,high_earner,Nothing,0.23129,-0.07529,0.49071,0.4505,0.66314
+basement_houses_no_2013,elevation_m,Nothing,-0.60169,-0.77684,-0.36261,0.0141,0.08057
+breaks_per_km,pct_low_income_lim_at,Nothing,0.09691,-0.2094,0.39274,0.4948,0.664
+breaks_per_km,high_earner,Nothing,0.00127,-0.29791,0.29116,0.9952,0.9952
+breaks_per_km,elevation_m,Nothing,0.24299,-0.06152,0.55659,0.3797,0.66035
+reports_per_break,pct_low_income_lim_at,Nothing,-0.06787,-0.38425,0.24921,0.6943,0.77144
+reports_per_break,high_earner,Nothing,0.16152,-0.14095,0.4305,0.6261,0.71554
+reports_per_break,elevation_m,Nothing,-0.50359,-0.71328,-0.23921,0.0434,0.173
+basement_per_1k_houses,pct_low_income_lim_at,Pipes and density,0.02959,-0.27186,0.28611,0.8809,0.90349
+basement_per_1k_houses,elevation_m,Pipes and density,-0.33288,-0.6222,0.01395,0.1352,0.30044
+elevation_m,pct_low_income_lim_at,Nothing,0.18035,-0.12471,0.45788,0.0752,0.21486
+elevation_m,high_earner,Nothing,-0.33559,-0.57148,-0.05259,0.0508,0.173

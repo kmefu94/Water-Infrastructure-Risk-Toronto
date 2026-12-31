@@ -1,59 +1,156 @@
-# Water infrastructure risk in Toronto
+# Toronto water infrastructure risk: separating complaints from actual risk
 
-**Are income, elevation and flooding connected?**
+**Flooding complaints alone cannot show where Toronto really floods.**
 
-Wealthier areas report more street flooding. Elevation has no clear connection to flooding reports or to income.
+Poorer wards report 37% less street flooding per resident than wealthier wards. They also contact the city less about everything else. Per non-water 311 request, the gap is 5%.
 
 This page is a text version of the dashboard (`dashboard/app.py`), so it can be read and reviewed without running the app. Numbers come from `data/transformed_data/dashboard/`.
 
-**Scope:** 44 Toronto wards, 2010 to 2016. Flooding means **reports residents made to the city**, not measured floods. Results are patterns between wards, not causes, and not about individual households.
+**Scope:** 44 Toronto wards, 2010 to 2016. Results are patterns between wards, not causes, and not about individual households.
 
-## Main results
+## 1. What do residents report?
 
-Scores are Spearman rank correlations, from -1 to +1. 0 means no connection. "Connected" means beyond 0.4 either way, a cutoff for strength chosen by the project owner. It is not a test of certainty. The last column is the stricter test, where under 0.05 is a clear link.
+|  | What it is | What this project has |
+| --- | --- | --- |
+| Complaint | Someone told the city about a problem | 22,648 street flooding reports |
+| Confirmed failure | The city recorded a broken water main | 7,473 breaks |
+| Actual flood | Water was really there, reported or not | No record |
 
-| Pair | Low-income share | High-earner share | Verdict | Adjusted p, low-income share |
+## 2. Can complaints be trusted to show risk?
+
+Not on their own. Poorest and wealthiest mean the largest and smallest share of people on low incomes. Counts are added up within each third of wards.
+
+| Wards | Street flooding per 1,000 residents a year | Street flooding per 1,000 non-water 311 requests | Basement flooding per 1,000 residents a year | Basement flooding per 1,000 houses a year |
 | --- | --- | --- | --- | --- |
-| Income and street flooding reports | -0.66 | +0.53 | Connected | 0.001 |
-| Income and basement flooding reports | -0.44 | +0.21 | Mixed: depends on income measure | 0.105 |
-| Income and elevation | +0.18 | -0.34 | No clear connection | 0.226 |
+| Wealthiest third | 1.53 | 11.2 | 4.51 | 22.1 |
+| Middle third | 1.16 | 10.2 | 3.92 | 22.9 |
+| Poorest third | 0.96 | 10.6 | 2.49 | 18.1 |
 
-| Pair | Score | Verdict | Adjusted p |
-| --- | --- | --- | --- |
-| Elevation and street flooding reports | -0.35 | No clear connection | 0.294 |
-| Elevation and basement flooding reports | -0.33 | No clear connection | 0.504 |
+"Houses" means homes outside apartment buildings. It is not known which ones have basements.
 
-- **Low-income share:** share of people under Statistics Canada's after-tax low-income measure (LIM-AT).
-- **High-earner share:** share of households making $150,000 or more. These scores have not had the stricter test.
-- **Basement flooding and income** passes 0.4 on one income measure only, and fails the stricter test. Do not rely on it.
+Scores below are Spearman rank correlations with street flooding reports, from -1 to +1.
 
-## The street flooding link mostly goes away
+| Held equal | Low incomes | Likely range | Adjusted p | High earners | Elevation |
+| --- | --- | --- | --- | --- | --- |
+| Nothing | -0.66 | -0.82 to -0.41 | 0.006 | +0.53 | -0.35 |
+| Pipes and density | -0.56 | -0.78 to -0.23 | 0.024 | +0.52 | -0.28 |
+| Pipes, density, all 311 requests | -0.08 | -0.49 to +0.26 | 0.712 | +0.13 | -0.03 |
+| Pipes, density, non-water 311 requests | -0.12 | -0.52 to +0.24 | 0.663 | +0.10 | -0.03 |
+| Pipes, density, garbage requests only | -0.25 | -0.62 to +0.15 | 0.596 | +0.30 | -0.25 |
 
-Street flooding score, with other ward differences held equal:
+**Supports "poorer areas report less":** the income link shrinks once 311 use is held equal, even when every water request is left out of that count.
 
-| Held equal | Low-income share | Median household income | Elevation |
-| --- | --- | --- | --- |
-| Nothing | -0.66 (p 0.001) | +0.50 (p 0.034) | -0.35 (p 0.294) |
-| Pipes and density | -0.56 (p 0.011) | +0.50 (p 0.054) | -0.28 (p 0.156) |
-| Pipes, density and overall 311 use | -0.08 (p 0.905) | -0.08 (p 0.905) | -0.03 (p 0.897) |
+**Does not support it:**
 
-Poorer wards contact 311 less about everything. Once overall 311 use is held equal, the income link is close to zero. The link may show who reports, not where it floods. Overall 311 use is an imperfect control: wards may call more because they have more problems.
+- The ranges are wide, so a real link could remain.
+- People may contact 311 more because their area has more problems.
+- Poorer wards make about as many 311 reports per confirmed water main break as others (-0.07).
 
-## Ward groups
+The data fits reporting bias but does not prove it.
 
-Average ward in each third. Reports and requests are per 1,000 residents a year.
+## 3. What in the environment matters?
 
-| Group | Elevation, m | Street flooding | Basement flooding | All 311 requests |
+### Rain
+
+Street flooding reports a day, whole city, by rain or melted snow that day and the day before.
+
+| Days used | Precipitation | Days | Reports a day | Likely range |
 | --- | --- | --- | --- | --- |
-| Lowest third by people on low incomes | 132 | 1.55 | 4.67 | 166 |
-| Middle third by people on low incomes | 149 | 1.17 | 4.07 | 139 |
-| Highest third by people on low incomes | 147 | 0.96 | 2.53 | 107 |
-| Lowest third by high earners | 155 | 1.03 | 3.24 | 116 |
-| Middle third by high earners | 141 | 1.07 | 3.44 | 129 |
-| Highest third by high earners | 131 | 1.57 | 4.54 | 166 |
-| Lowest third by elevation | 106 | 1.37 | 4.75 | 162 |
-| Middle third by elevation | 148 | 1.22 | 3.58 | 135 |
-| Highest third by elevation | 174 | 1.09 | 2.90 | 115 |
+| All days | No rain | 888 | 5.3 | 4.1 to 6.9 |
+| All days | Up to 5 mm | 918 | 5.3 | 4.4 to 6.3 |
+| All days | 5 to 10 mm | 260 | 11.8 | 8.1 to 17.2 |
+| All days | 10 to 25 mm | 253 | 23.0 | 16.1 to 32.9 |
+| All days | 25 to 50 mm | 84 | 32.5 | 27.0 to 38.2 |
+| All days | Over 50 mm | 9 | 76.3 | 39.8 to 108.1 |
+| May to October | No rain | 533 | 4.5 | 4.0 to 5.0 |
+| May to October | Up to 5 mm | 360 | 6.0 | 5.1 to 6.9 |
+| May to October | 5 to 10 mm | 131 | 9.1 | 7.6 to 10.8 |
+| May to October | 10 to 25 mm | 146 | 19.8 | 14.7 to 26.8 |
+| May to October | 25 to 50 mm | 56 | 28.1 | 23.4 to 33.3 |
+| May to October | Over 50 mm | 8 | 75.2 | 32.0 to 111.8 |
+| November to April | No rain | 355 | 6.4 | 3.4 to 10.2 |
+| November to April | Up to 5 mm | 558 | 4.8 | 3.6 to 6.3 |
+| November to April | 5 to 10 mm | 129 | 14.4 | 7.5 to 25.3 |
+| November to April | 10 to 25 mm | 107 | 27.4 | 14.0 to 47.4 |
+| November to April | 25 to 50 mm | 28 | 41.4 | 28.1 to 52.8 |
+| November to April | Over 50 mm | 1 | 85.0 | One day only |
+| Without 2013 | No rain | 832 | 5.3 | 4.0 to 7.0 |
+| Without 2013 | Up to 5 mm | 727 | 5.4 | 4.4 to 6.6 |
+| Without 2013 | 5 to 10 mm | 213 | 11.0 | 7.3 to 16.8 |
+| Without 2013 | 10 to 25 mm | 215 | 24.1 | 16.0 to 35.2 |
+| Without 2013 | 25 to 50 mm | 64 | 31.4 | 25.7 to 37.4 |
+| Without 2013 | Over 50 mm | 5 | 83.0 | 17.8 to 137.0 |
+
+Requests compared with a dry day, all days:
+
+| Precipitation | Street flooding | Blocked sewer line | Garbage and recycling | All other non-water requests |
+| --- | --- | --- | --- | --- |
+| No rain | 1.0x | 1.0x | 1.0x | 1.0x |
+| Up to 5 mm | 1.0x | 1.2x | 0.9x | 1.0x |
+| 5 to 10 mm | 2.2x | 1.2x | 1.0x | 1.0x |
+| 10 to 25 mm | 4.4x | 1.6x | 1.0x | 1.2x |
+| 25 to 50 mm | 6.2x | 2.5x | 1.0x | 1.2x |
+| Over 50 mm | 14.4x | 16.4x | 1.0x | 1.2x |
+
+Only 9 days are over 50 mm, so that group is rough. No exact tipping point was tested.
+
+### Income, elevation and flooding
+
+| Pair | Score | Likely range | Adjusted p | Passes strict test |
+| --- | --- | --- | --- | --- |
+| Low incomes and street flooding | -0.66 | -0.82 to -0.41 | 0.006 | Yes |
+| High earners and street flooding | +0.53 | +0.26 to +0.74 | 0.027 | Yes |
+| Low incomes and basement flooding, per resident | -0.44 | -0.63 to -0.19 | 0.173 | No |
+| Low incomes and basement flooding, per house | -0.17 | -0.44 to +0.11 | 0.596 | No |
+| Elevation and street flooding | -0.35 | -0.58 to -0.05 | 0.231 | No |
+| Elevation and basement flooding, per resident | -0.33 | -0.60 to +0.00 | 0.664 | No |
+| Elevation and basement flooding, per house | -0.56 | -0.77 to -0.31 | 0.173 | No |
+| Low incomes and elevation | +0.18 | -0.12 to +0.46 | 0.215 | No |
+| High earners and elevation | -0.34 | -0.57 to -0.05 | 0.173 | No |
+| Low incomes and confirmed water main breaks | +0.10 | -0.21 to +0.39 | 0.664 | No |
+| Low incomes and 311 break reports per confirmed break | -0.07 | -0.38 to +0.25 | 0.771 | No |
+
+- **Elevation:** ward-average elevation was not a statistically reliable predictor of reported flooding in this dataset. That does not mean elevation is unimportant. A ward average hides local dips.
+- **A lead, not a finding:** lower wards report more basement flooding per house. With pipes and density held equal the score weakens to -0.33.
+- **Low incomes:** share of people under Statistics Canada's after-tax low-income measure (LIM-AT).
+- **High earners:** share of households making $150,000 or more.
+
+Leaving out 2013, the year of the extreme July storm:
+
+| Pair | All years | Without 2013 |
+| --- | --- | --- |
+| Low incomes and street flooding | -0.66 | -0.65 |
+| High earners and street flooding | +0.53 | +0.55 |
+| Low incomes and basement flooding, per resident | -0.44 | -0.39 |
+| Elevation and basement flooding, per house | -0.56 | -0.60 |
+
+## 4. Can water main breaks be predicted?
+
+Only when the weather is known. Monthly breaks per ward, tested on 2013 to 2016, each year predicted from earlier years.
+
+| Method | Average miss, breaks | Better than simple rule by | Likely range | Ward ranking match |
+| --- | --- | --- | --- | --- |
+| Simple past-average rule | 1.55 | Baseline | Baseline | 0.86 |
+| Full model, real weather | 1.43 | +0.12 | +0.00 to +0.24 | 0.84 |
+| Full model, average weather | 1.59 | -0.04 | -0.14 to +0.06 | 0.84 |
+| Without today's pipe records | 1.45 | +0.10 | -0.02 to +0.22 | 0.85 |
+| Without weather | 1.55 | -0.00 | -0.06 to +0.05 | 0.83 |
+| Past breaks and month only | 1.57 | -0.03 | -0.08 to +0.03 | 0.84 |
+
+- With average weather, which is all a real forecast would have, the model does no better than the simple rule.
+- Pipe records are today's, so replaced pipes could leak later knowledge into the past. Leaving them out changes little.
+- A range meant to hold 80% of city months held 75%. Each year's range comes from the other three test years.
+- Forecasts for 2017 cannot be checked, because break records end in 2016.
+
+## What this could mean for the city
+
+| Decision | What this data supports | What it does not |
+| --- | --- | --- |
+| Where to send drainage crews | Look at complaints next to how much each area uses 311 | Ranking areas by complaints alone |
+| When to add 311 and drainage staff | Plan for more calls when over 10 mm of rain is forecast | An exact trigger. This used measured rain, not forecasts |
+| Which water mains to fix first | A ward's past breaks are as good a guide as the model | Choosing single pipes. Records do not say which pipe broke |
+| How many repair crews for winter | Keep spare capacity, since cold winters bring more breaks | A firm number months ahead |
+| What to measure next | Check a sample of streets for flooding, reported or not | Settling the question with more complaint data |
 
 ## Surprising wards
 
@@ -70,6 +167,17 @@ Possible reasons, not tested:
 - **Eglinton-Lawrence (16):** residents use 311 heavily, and some streets sit in dips.
 - **York South-Weston (11):** none known.
 - **Toronto Centre-Rosedale (28):** residents use 311 less, and 91% live in apartments.
+
+Picked by a rule: furthest from the street flooding reports expected from pipes, density and demographics. Per 1,000 residents a year.
+
+| Group | Ward | Actual | Expected |
+| --- | --- | --- | --- |
+| More than expected | Scarborough Centre (37) | 1.52 | 1.02 |
+| More than expected | York South-Weston (11) | 1.60 | 1.10 |
+| More than expected | Scarborough Southwest (36) | 1.71 | 1.24 |
+| Fewer than expected | Scarborough-Rouge River (42) | 0.61 | 1.14 |
+| Fewer than expected | Don Valley East (34) | 0.60 | 1.05 |
+| Fewer than expected | York Centre (9) | 0.94 | 1.35 |
 
 ## All measures tested
 
@@ -112,36 +220,16 @@ The city is cut into 6 areas, and each is predicted from the other 5. This is re
 
 "Same" means pipes, density and demographics.
 
-## Water main break forecast
-
-Monthly breaks per ward, from past breaks, pipe age, material and weather. Tested on 2013 to 2016, each year predicted from earlier years, using that month's real weather.
-
-| Method | Average miss, breaks per ward and month | Ward ranking match |
-| --- | --- | --- |
-| Model | 1.43 | 0.84 |
-| Simple past-average rule | 1.55 | 0.86 |
-
-The model does not rank wards better than the simple rule. Forecasts for 2017 cannot be checked, because break records end in 2016.
-
-## Rain and street flooding complaints
-
-| Precipitation, that day and the day before | Days | Complaints a day, whole city |
-| --- | --- | --- |
-| No rain | 888 | 5.3 |
-| Up to 5 mm | 918 | 5.3 |
-| 5 to 10 mm | 260 | 11.8 |
-| 10 to 25 mm | 253 | 23.0 |
-| 25 to 50 mm | 84 | 32.5 |
-| Over 50 mm | 9 | 76.3 |
-
 ## Method
 
 - **Unit:** ward, 44-ward model. Demographics average the 2011 and 2016 census.
 - **Street flooding:** 311 requests for blocked catch basins, road ponding and sidewalk ponding.
 - **Elevation:** ward average over 50 m squares crossed by a water main street, from a 2023 survey.
 - **Controls:** share of pipe laid before 1960, share of cast iron pipe, population density, and overall 311 requests per resident.
-- **p-values:** compared with 9,999 random maps as clustered as the real one (Moran spectral randomisation), then adjusted for testing many measures.
-- **Code:** `pipeline/build_dashboard_data.py`, then `pipeline/analyze_demographics.py`, then `pipeline/train_break_model.py`.
+- **Non-water 311 requests:** everything outside Toronto Water, minus catch basin, ponding, culvert, ditch, road sinking and standing water requests.
+- **Likely ranges:** 95% bootstrap, 2,000 redraws. Wards are redrawn for scores, and whole months for rain and forecasts. Ward redraws ignore that neighbours are alike, so those ranges may be too narrow.
+- **p-values:** compared with 9,999 random maps as clustered as the real one (Moran spectral randomisation), then adjusted for testing many measures (Benjamini-Hochberg). Sections 2 and 3 adjust across 40 checks, the table of all measures adjusts within each outcome, so the same score can show a different adjusted p.
+- **Code:** `pipeline/build_dashboard_data.py`, then `pipeline/analyze_demographics.py`, then `pipeline/train_break_model.py`, then `pipeline/robustness_checks.py`.
 
 ## Limits
 
@@ -152,7 +240,9 @@ The model does not rank wards better than the simple rule. Forecasts for 2017 ca
 - 44 wards is a small sample, so weak patterns can be missed.
 - The 2011 income data comes from a voluntary survey.
 - Pipes are as they are today. Replaced pipes show their new age.
-- Known mismatch: the dashboard names the weather station as Toronto Pearson, but `reports/Data_Limitations.md` says Toronto City.
+- Overall 311 use is hard to separate from flooding, because areas may call more when they have more problems.
+- Weather is one station, Toronto City, for all wards.
+- Not checked against independent flood records or historical pipe records.
 
 More in [reports/Data_Limitations.md](reports/Data_Limitations.md) and [reports/WardTrans_change_log.txt](reports/WardTrans_change_log.txt).
 
