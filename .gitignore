@@ -1,2 +1,18 @@
-data/raw/
+# personal settings
+.claude/settings.local.json
+.idea/
+
+# Python and notebooks
+.venv/
+__pycache__/
 .ipynb_checkpoints/
+
+# source and cleaned data: too large for GitHub, rebuilt by pipeline/
+data/raw/
+data/raw_data/
+data/cleaned_data/**/*.csv
+!data/cleaned_data/311_label_map.csv
+data/transformed_data/*
+!data/transformed_data/dashboard/
+# not read by the dashboard
+data/transformed_data/dashboard/weather_month.csv
