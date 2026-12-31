@@ -2,14 +2,16 @@ import geopandas as gpd
 import pandas as pd
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-DATA_PATH = ROOT / "data/RawData"
-OUTPUT_PATH = ROOT / "ward_profiles_output"
-OUTPUT_PATH.mkdir(exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "data/raw_data"
+OUTPUT_PATH = ROOT / "data/cleaned_data/ward_crosswalk"
 
 SHP_NEIGHBOURHOODS = DATA_PATH / "neighbourhoods/Neighbourhoods - 4326.shp"
-SHP_25WARD = DATA_PATH / "city-wards/25ward/WARD_WGS84.shp"
-SHP_44WARD = DATA_PATH / "city-wards/44ward/gcc/Projects/Open Data/Files/Data Upload - May 2010/May2010_WGS84/icitw_wgs84.shp"
+SHP_25WARD = DATA_PATH / "city-wards-boundaries/25-ward-model-december-2018/WARD_WGS84.shp"
+SHP_44WARD = DATA_PATH / "city-wards-boundaries/44-ward-model-may-2010/icitw_wgs84.shp"
+
+AREA_CRS = 2952          # metres, same CRS as the watermain data
+MIN_SHARE = 0.01         # overlaps under 1% of an old ward are boundary noise
 
 
 def load_layers():
@@ -17,82 +19,70 @@ def load_layers():
     neighbourhoods.columns = ["neighbourhood_code", "neighbourhood_name", "geometry"]
 
     wards_25 = gpd.read_file(SHP_25WARD)[["AREA_S_CD", "AREA_NAME", "geometry"]]
-    wards_25.columns = ["ward_25_number", "ward_25_name", "geometry"]
-    wards_25["ward_25_number"] = wards_25["ward_25_number"].astype(int)
+    wards_25.columns = ["ward_25_num", "ward_25_name", "geometry"]
+    wards_25["ward_25_num"] = wards_25["ward_25_num"].astype(int)
 
     wards_44 = gpd.read_file(SHP_44WARD)[["SCODE_NAME", "NAME", "geometry"]]
-    wards_44.columns = ["ward_44_number", "ward_44_name", "geometry"]
-    wards_44["ward_44_number"] = wards_44["ward_44_number"].astype(int)
+    wards_44.columns = ["ward_44_num", "ward_44_name", "geometry"]
+    wards_44["ward_44_num"] = wards_44["ward_44_num"].astype(int)
+    wards_44["ward_44_name"] = wards_44["ward_44_name"].str.replace(r"\s*\(\d+\)$", "", regex=True)
 
-    return neighbourhoods, wards_25, wards_44
+    return tuple(layer.to_crs(AREA_CRS) for layer in (neighbourhoods, wards_25, wards_44))
 
 
-def build_crosswalk(neighbourhoods, wards_25, wards_44):
-    # Use neighbourhood centroids for the spatial join — each neighbourhood
-    # should fall cleanly within one ward in both models
-    centroids = neighbourhoods.copy()
-    centroids["geometry"] = neighbourhoods.geometry.centroid
+def build_area_crosswalk(wards_44, wards_25):
+    """One row per old ward / new ward overlap. Multiply old-ward counts by share_of_ward_44."""
+    overlap = gpd.overlay(wards_44, wards_25, how="intersection", keep_geom_type=True)
+    overlap["overlap_sq_km"] = overlap.area / 1e6
 
-    # Join neighbourhoods → 25-ward
-    n_to_25 = gpd.sjoin(centroids, wards_25, how="left", predicate="within")
-    n_to_25 = n_to_25[["neighbourhood_code", "neighbourhood_name", "ward_25_number", "ward_25_name"]]
+    old_total = overlap.groupby("ward_44_num")["overlap_sq_km"].transform("sum")
+    overlap = overlap[overlap["overlap_sq_km"] / old_total >= MIN_SHARE].copy()
 
-    # Join neighbourhoods → 44-ward
-    n_to_44 = gpd.sjoin(centroids, wards_44, how="left", predicate="within")
-    n_to_44 = n_to_44[["neighbourhood_code", "ward_44_number", "ward_44_name"]]
-
-    # Merge to produce neighbourhood-level crosswalk
-    crosswalk = n_to_25.merge(n_to_44, on="neighbourhood_code", how="left")
-
-    # Aggregate to ward-level: 44-ward → 25-ward(s)
-    # A single 44-ward may map to multiple 25-wards (if it was split)
-    # Take the majority ward (most neighbourhoods) as the primary mapping
-    ward_map = (
-        crosswalk.groupby(["ward_44_number", "ward_44_name", "ward_25_number", "ward_25_name"])
-        .size()
-        .reset_index(name="neighbourhood_count")
-        .sort_values(["ward_44_number", "neighbourhood_count"], ascending=[True, False])
+    # rescale so every old ward adds up to exactly 1 after dropping noise
+    old_total = overlap.groupby("ward_44_num")["overlap_sq_km"].transform("sum")
+    overlap["share_of_ward_44"] = overlap["overlap_sq_km"] / old_total
+    overlap["is_primary"] = (
+        overlap["share_of_ward_44"] == overlap.groupby("ward_44_num")["share_of_ward_44"].transform("max")
     )
 
-    # Primary mapping: highest neighbourhood count per old ward
-    primary_map = ward_map.drop_duplicates(subset="ward_44_number", keep="first").drop(columns="neighbourhood_count")
+    cols = ["ward_44_num", "ward_44_name", "ward_25_num", "ward_25_name", "overlap_sq_km", "share_of_ward_44", "is_primary"]
+    return (
+        overlap[cols]
+        .sort_values(["ward_44_num", "share_of_ward_44"], ascending=[True, False])
+        .round({"overlap_sq_km": 4, "share_of_ward_44": 6})
+        .reset_index(drop=True)
+    )
 
-    return crosswalk, primary_map
+
+def build_neighbourhood_crosswalk(neighbourhoods, wards_25, wards_44):
+    """Ward that holds each neighbourhood's centre point, in both ward models."""
+    centres = neighbourhoods.copy()
+    centres["geometry"] = neighbourhoods.geometry.representative_point()
+
+    n_to_25 = gpd.sjoin(centres, wards_25, how="left", predicate="within").drop(columns="index_right")
+    both = gpd.sjoin(n_to_25, wards_44, how="left", predicate="within").drop(columns="index_right")
+    return pd.DataFrame(both.drop(columns="geometry"))
 
 
 def main():
-    print("Loading shapefiles...")
     neighbourhoods, wards_25, wards_44 = load_layers()
-    print(f"  Neighbourhoods: {len(neighbourhoods)}")
-    print(f"  25-ward model:  {len(wards_25)} wards")
-    print(f"  44-ward model:  {len(wards_44)} wards")
+    print(f"Neighbourhoods {len(neighbourhoods)}, 25-ward {len(wards_25)}, 44-ward {len(wards_44)}")
 
-    print("\nBuilding crosswalk...")
-    crosswalk, primary_map = build_crosswalk(neighbourhoods, wards_25, wards_44)
+    area = build_area_crosswalk(wards_44, wards_25)
+    hoods = build_neighbourhood_crosswalk(neighbourhoods, wards_25, wards_44)
 
-    # Report any unmapped entries
-    unmapped_25 = crosswalk["ward_25_number"].isna().sum()
-    unmapped_44 = crosswalk["ward_44_number"].isna().sum()
-    if unmapped_25 > 0:
-        print(f"  WARNING: {unmapped_25} neighbourhoods not mapped to a 25-ward")
-    if unmapped_44 > 0:
-        print(f"  WARNING: {unmapped_44} neighbourhoods not mapped to a 44-ward")
+    # every ward in both models must be covered
+    assert area["ward_44_num"].nunique() == 44 and area["ward_25_num"].nunique() == 25
+    assert area.groupby("ward_44_num")["share_of_ward_44"].sum().between(0.9999, 1.0001).all()
+    assert len(hoods) == len(neighbourhoods) and hoods.notna().all().all()
 
-    # Save outputs
-    crosswalk_path = OUTPUT_PATH / "neighbourhood_ward_crosswalk.csv"
-    primary_map_path = OUTPUT_PATH / "ward_44_to_25_primary.csv"
-
-    crosswalk.to_csv(crosswalk_path, index=False)
-    primary_map.to_csv(primary_map_path, index=False)
-
-    print(f"\nNeighbourhood crosswalk ({len(crosswalk)} rows) -> {crosswalk_path}")
-    print(f"44->25 primary map ({len(primary_map)} rows) -> {primary_map_path}")
-
-    print("\nSample 44->25 primary map:")
-    print(primary_map.head(15).to_string(index=False))
-
-    return crosswalk, primary_map
+    OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
+    area.to_csv(OUTPUT_PATH / "ward_44_to_25_area.csv", index=False)
+    hoods.to_csv(OUTPUT_PATH / "neighbourhood_ward_crosswalk.csv", index=False)
+    print(f"44->25 area crosswalk: {len(area)} rows")
+    print(f"Neighbourhood crosswalk: {len(hoods)} rows")
+    print(f"Output -> {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
-    crosswalk, primary_map = main()
+    main()

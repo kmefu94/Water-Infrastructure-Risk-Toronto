@@ -3,6 +3,10 @@ WATERMAIN BREAKS — CLEANING REPORT
 
 Rows: 35,465 raw -> 35,448 clean
 Duplicates removed   : 17
-BREAK DATE           : parsed to datetime
-Columns cast to int  : ['BREAK YEAR']
-Columns cast to float: ['X COORD', 'Y COORD']
+break_date           : parsed to datetime
+Columns cast to int  : ['break_year']
+Columns cast to float: ['x_coord', 'y_coord']
+Bad coordinates fixed: 4 (location from City shapefile)
+Just outside a ward  : 0 (assigned to nearest ward)
+No ward found        : 0
+break_year differs from break_date: 9 (left as is)

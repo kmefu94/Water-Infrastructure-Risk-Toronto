@@ -1,4 +1,5 @@
 import sys
+import geopandas as gpd
 import pandas as pd
 from pathlib import Path
 
@@ -6,8 +7,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from src.utils.standardize_columns import col_to_snake
+from src.utils.ward_assign import line_lengths
 DIST_CSV = ROOT / "data/raw_data/watermains/distribution-watermain-4326.csv"
 TRANS_CSV = ROOT / "data/raw_data/watermains/transmission-watermain-4326.csv"
+SHAPES = [
+    ROOT / "data/raw_data/watermains/Distribution Watermain - 2952.shp",
+    ROOT / "data/raw_data/watermains/Transmission Watermain - 2952.shp",
+]
 OUTPUT_PATH = ROOT / "data/cleaned_data/watermains"
 OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
 
@@ -64,6 +70,30 @@ def clean(df):
     return df, changes
 
 
+def add_wards(df):
+    """
+    Add wards in both models. A pipe belongs to the ward holding most of its length.
+
+    Also returns the metres of every pipe in every ward, use that table for ward totals.
+    """
+    pipe = "watermain_asset_identification"
+    shapes = pd.concat([gpd.read_file(p) for p in SHAPES], ignore_index=True)
+    shapes = shapes.rename(columns={"Waterma2": pipe})
+    shapes[pipe] = shapes[pipe].str.strip()
+    lengths = line_lengths(shapes, pipe)
+
+    df["mapped_length_m"] = df[pipe].map(shapes.set_index(pipe).length.round(2))
+    for model in (44, 25):
+        part = lengths[lengths["ward_model"] == model]
+        main = part.sort_values("length_m", ascending=False).drop_duplicates(pipe).set_index(pipe)
+        df[f"ward_{model}_num"] = df[pipe].map(main["ward_num"]).astype("Int64")
+        df[f"ward_{model}_name"] = df[pipe].map(main["ward_name"])
+        df[f"wards_crossed_{model}"] = df[pipe].map(part.groupby(pipe).size()).fillna(0).astype(int)
+
+    lengths["length_m"] = lengths["length_m"].round(2)
+    return df, lengths
+
+
 def write_report(dist_changes, trans_changes, combined_len, out_path):
     lines = ["WATERMAINS — CLEANING REPORT", "=" * 50, ""]
     for label, ch in [("Distribution", dist_changes), ("Transmission", trans_changes)]:
@@ -94,7 +124,10 @@ def main():
     print(f"  Transmission: {len(trans_raw):,} -> {len(trans_clean):,} rows")
 
     combined = pd.concat([dist_clean, trans_clean], ignore_index=True)
+    combined, lengths = add_wards(combined)
     combined.to_csv(OUTPUT_PATH / "watermains_clean.csv", index=False)
+    lengths.to_csv(OUTPUT_PATH / "watermain_ward_lengths.csv", index=False)
+    print(f"  Pipes without a ward: {combined['ward_44_num'].isna().sum()} (44), {combined['ward_25_num'].isna().sum()} (25)")
 
     write_report(dist_changes, trans_changes, len(combined), OUTPUT_PATH)
 

@@ -1,0 +1,108 @@
+﻿label,years,standard_label,status,confidence,note
+Sewer Service Line-Blocked,2010-2026,Sewer Service Line-Blocked,same,high,"139,507 requests"
+Water Service Line-Turn Off,2010-2024,Request Water Service Turn Off,renamed,check,"Changed in 2025. 70,654 requests"
+Water Service Line-Turn On,2010-2024,Request Water Service Turn On,renamed,check,"Changed in 2025. 46,970 requests"
+Sewer Service Line-Tree Root Reimbursement,2010-2013,Sewer Service Line-Tree Root Reimbursement,one_period,high,"4,684 requests"
+Water Service Line-Low Pressure|| Low Flow,2010-2014,Water Service Line - Low Pressure / Low Flow,merged,high,"Split and renamed in 2014 and 2022. 15,101 requests"
+Watermain-Possible Break,2010-2026,Watermain-Possible Break,same,high,"43,594 requests"
+Water Service Line-Leaking,2010-2026,Water Service Line-Leaking,same,high,"32,804 requests"
+Water Service Line-No Water,2010-2026,Water Service Line-No Water,same,high,"35,539 requests"
+Water Service Line-Locate / Adjust service box,2010-2015,Water Service Line - Service Box,merged,check,"Stops 2015, Check Water Service Box takes over. 9,624 requests"
+Water Service Line-Damaged Water Service Box,2010-2015,Water Service Line - Service Box,merged,check,"Stops 2015, Check Water Service Box takes over. 8,953 requests"
+Catch Basin - Blocked / Flooding,2010-2026,Catch Basin - Blocked / Flooding,same,high,"38,679 requests"
+Driveway - Damaged / Ponding,2010-2026,Driveway - Damaged / Ponding,same,high,"12,384 requests"
+Water Service Line-Turn Off/Burst,2010-2026,Water Service Line-Turn Off/Burst,same,high,"21,761 requests"
+Watermain Valve - Turn Off,2010-2024,Watermain Emergency Valve - Turn Off,renamed,check,"Changed in 2025. 2,852 requests"
+Sewer Odour,2010-2026,Sewer Odour,same,high,"10,309 requests"
+Hydrant-Leaking,2010-2026,Hydrant-Leaking,same,high,"11,896 requests"
+Sewer main-Backup,2010-2026,Sewer main-Backup,same,high,"4,164 requests"
+Catch basin (Storm) - Overflowing,2010-2024,Catch basin (Storm)-Overflowing,renamed,high,"Punctuation or spelling only. 10,959 requests"
+Watermain Valve - Turn On,2010-2024,Watermain emergency Valve - Turn On,renamed,check,"Changed in 2025. 2,205 requests"
+Registration - Toronto Water,2010-2024,Registration - Toronto Water,one_period,high,"21,296 requests"
+Sidewalk-Water Ponding,2010-2026,Sidewalk-Water Ponding,same,high,"6,225 requests"
+Catch basin (Storm) - Damage,2010-2024,Catch basin (Storm)-Damage,renamed,high,"Punctuation or spelling only. 7,729 requests"
+Maintenance Holes -Damage / Repair,2010-2026,Maintenance Holes -Damage / Repair,same,high,"12,379 requests"
+Water Meter-Leaking,2010-2024,Water Meter-Leaking,not_comparable,check,"2025 type covers strong leaks only. 3,063 requests"
+Water Valve-Leaking,2010-2024,Water Service Valve Leaking,renamed,check,"Changed in 2025. 5,716 requests"
+Maintenance Holes Lid Loose/Missing,2010-2026,Maintenance Holes Lid Loose/Missing,same,high,"10,500 requests"
+Catch basin Maintenance and Repair,2010-2024,Catch basin Maintenance and Repair,one_period,high,"7,273 requests"
+Sewer Service Line-Cleanout Repair,2010-2026,Sewer Service Line-Cleanout Repair,same,high,"6,130 requests"
+Water Quality-Discoloured (Rusty or dirty) Water,2010-2026,Water Quality-Discoloured (Rusty or dirty) Water,same,high,"5,279 requests"
+Hydrant-Damage,2010-2026,Hydrant-Damage,same,high,"6,849 requests"
+Road Water Ponding,2010-2026,Road Water Ponding,same,high,"9,103 requests"
+Catch Basin - Debris / Litter,2010-2026,Catch Basin - Debris / Litter,same,high,"8,360 requests"
+Water Service Line-Check Water Service Box,2010-2026,Water Service Line - Service Box,merged,check,"Jumps from 2015 as two other types stop. 30,706 requests"
+Catch Basin - Damaged Maintenance Requested,2010-2024,Damaged Catch Basin on the Road,renamed,check,"Changed in 2025. 4,298 requests"
+Maintenance Hole - Overflowing,2010-2026,Maintenance Hole - Overflowing,same,high,"3,254 requests"
+Culverts-Damaged / Maintenance Requested,2010-2026,Culverts-Damaged / Maintenance Requested,same,high,"2,767 requests"
+Culverts - Blocked,2010-2026,Culverts - Blocked,same,high,"3,893 requests"
+Catch Basin -Cover Missing / Damaged / Loose,2010-2026,Catch Basin -Cover Missing / Damaged / Loose,same,high,"2,133 requests"
+Maintenance Hole - Sunken / High,2010-2015,Maintenance Hole - Sunken / High,one_period,high,918 requests
+Maintenance Hole-Damage,2010-2026,Maintenance Hole-Damage,same,high,"6,491 requests"
+Ditch Maintenance Requested,2010-2024,Ditch Maintenance Request,renamed,high,"Changed in 2025. 1,938 requests"
+Hydrant-After Usage Test,2010-2026,Hydrant-After Usage Test,same,high,"1,975 requests"
+Maintenance Hole-Missing Cover,2010-2026,Maintenance Hole-Missing Cover,same,high,"1,542 requests"
+Water Meter-Broken/Frozen,2010-2019,Water Meter-Broken/Frozen,one_period,high,146 requests
+Hydrant-Relocate Request,2010-2012,Hydrant-Relocate Request,one_period,high,74 requests
+Respond to Locates Request,"2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2024",Respond to Locates Request,one_period,high,87 requests
+Watercourses-Blocked/Flooding,2010-2015,Watercourse Investigation,merged,check,"Stops 2015, Watercourse Investigation takes over. 141 requests"
+Water Meter-Investigate,"2010,2011,2012,2014,2015,2016,2018,2019",Water Meter-Investigate,one_period,high,26 requests
+Watercourses-Outfalls/Inlets,2010-2015,Watercourse Investigation,merged,check,"Stops 2015, Watercourse Investigation takes over. 67 requests"
+Catch basin on Expressway damaged,2010-2025,Catch basin on Expressway damaged,same,high,101 requests
+Watercourses-Erosion/Washout,2010-2015,Watercourse Investigation,merged,check,"Stops 2015, Watercourse Investigation takes over. 72 requests"
+Catch basin on Expressway requires cleaning,2010-2026,Catch basin on Expressway requires cleaning,same,high,211 requests
+Water Meter-Noisy,"2010,2011,2013,2017,2018,2019",Water Meter-Noisy,one_period,high,15 requests
+West Nile Virus - Standing Water / Roadway,2010-2026,West Nile Virus - Standing Water / Roadway,same,high,318 requests
+Water Meter - Removal / Demolition,"2010,2019",Water Meter - Removal / Demolition,one_period,high,3 requests
+Water Meter-Seasonal Installation,2010,Water Meter-Seasonal Installation,one_period,high,1 requests
+Publication Request - Toronto Water,"2011,2012,2013,2014,2016,2017,2018,2019",Publication Request - Toronto Water,one_period,high,152 requests
+Water Service Test for High Lead Content,2011-2024,Lead Water Testing Kit Registration,renamed,check,"Changed in 2025. 7,108 requests"
+West Nile Virus-Standing Water / Roadside,"2011,2012,2013,2014,2015,2016,2020,2022,2023,2024,2025,2026",West Nile Virus-Standing Water / Roadside,same,high,650 requests
+Catch basin (Storm) - Other,2012-2024,Catch basin (Storm) - Other,one_period,high,"1,968 requests"
+Salting-Winter (WSL/HYDT/VALVE/Watermain Break Locations etc.),2012-2024,Salting - Toronto Water Asset or Site,renamed,check,"Changed in 2025. 2,472 requests"
+Sewer-See and Advise,"2012,2017,2018,2022,2023,2024,2025",Sewer-See and Advise,one_period,high,31 requests
+Water Service Line-Low Pressure|| Low Flow Appt,2014-2021,Water Service Line - Low Pressure / Low Flow,merged,high,"Split and renamed in 2014 and 2022. 11,309 requests"
+Water Service Line-Low Pressure|| Low Flow Insp,2014-2021,Water Service Line - Low Pressure / Low Flow,merged,high,"Split and renamed in 2014 and 2022. 6,193 requests"
+Watercourse Investigation,2015-2026,Watercourse Investigation,merged,check,"Starts 2015, broader than the three older types. 360 requests"
+Water-Miscellaneous,"2015,2016,2017,2018,2019,2022,2023,2024,2025,2026",Water-Miscellaneous,one_period,high,408 requests
+Water and Sewer Service Applications,"2018,2022",Water and Sewer Service Applications,one_period,high,4 requests
+Storm Event-Flooding,"2018,2024",Storm Event-Flooding,one_period,high,2 requests
+Water Meter-Seasonal Removal,2019,Water Meter-Seasonal Removal,one_period,high,1 requests
+Complaint / Investigation - Water Discharge,2020-2024,Investigate Mud or Water Discharge on the Street Allowance,renamed,check,"Changed in 2025. 2,603 requests"
+Hydrant-Request for Usage,2020-2021,Hydrant-Request for Usage,one_period,high,2 requests
+Water Service Line - Low Pressure|| Low Flow - Ongoing,2022-2026,Water Service Line - Low Pressure / Low Flow,merged,high,"Split and renamed in 2014 and 2022. 4,610 requests"
+Water Service Line - Low Pressure|| Low Flow Inspection - (Sudden),2022-2026,Water Service Line - Low Pressure / Low Flow,merged,high,"Split and renamed in 2014 and 2022. 3,128 requests"
+Maintenance Hole-Noisy Cover,2022,Maintenance Hole-Noisy Cover,one_period,high,1 requests
+Catch basin (Storm)-Sunken / High,2022,Catch basin (Storm)-Sunken / High,one_period,high,1 requests
+Watermain Emergency Valve-Turn Off,2023,Watermain Emergency Valve - Turn Off,renamed,high,Punctuation or spelling only. 1 requests
+Catch basin (Storm)-Missing Cover,2024,Catch basin (Storm) - Missing Cover,renamed,high,Punctuation or spelling only. 1 requests
+Request Water Service Turn Off,2025-2026,Request Water Service Turn Off,same,high,"4,329 requests"
+Request Water Service Turn On,2025-2026,Request Water Service Turn On,same,high,"3,171 requests"
+Timeliness - Complaint - Toronto Water,2025-2026,Timeliness - Complaint - Toronto Water,one_period,high,"1,738 requests"
+Lead Water Testing Kit Registration,2025-2026,Lead Water Testing Kit Registration,same,high,"1,175 requests"
+Process or Procedure - Complaint - Toronto Water,2025-2026,Process or Procedure - Complaint - Toronto Water,one_period,high,"1,124 requests"
+Investigate Mud or Water Discharge on the Street Allowance,2025-2026,Investigate Mud or Water Discharge on the Street Allowance,same,high,834 requests
+Catch basin (Storm)-Overflowing,2025-2026,Catch basin (Storm)-Overflowing,same,high,796 requests
+Lead Water Pipes Record Search,2025-2026,Lead Water Pipes Record Search,one_period,high,678 requests
+Water Meter Strong Leak or Burst,2025-2026,Water Meter-Leaking,not_comparable,check,Narrower than Water Meter-Leaking. 679 requests
+Damaged Catch Basin on the Road,2025-2026,Damaged Catch Basin on the Road,same,high,451 requests
+Catch basin (Storm)-Damage,2025-2026,Catch basin (Storm)-Damage,same,high,433 requests
+Contractor - Complaint - Toronto Water,2025-2026,Contractor - Complaint - Toronto Water,one_period,high,366 requests
+Restoration - Complaint - Toronto Water,2025-2026,Restoration - Complaint - Toronto Water,one_period,high,354 requests
+Damaged Catch Basin on the Roadside,2025-2026,Damaged Catch Basin on the Roadside,one_period,high,250 requests
+Ditch Maintenance Request,2025-2026,Ditch Maintenance Request,same,high,254 requests
+Lost Items in Catch Basin,2025-2026,Lost Items in Catch Basin,one_period,high,229 requests
+New Large Water Service Turn-On,2025-2026,New Large Water Service Turn-On,one_period,high,213 requests
+Staff - Complaint - Toronto Water,2025-2026,Staff - Complaint - Toronto Water,one_period,high,143 requests
+Untidy Construction Site/ Equipment - Complaint - Toronto Water,2025-2026,Untidy Construction Site/ Equipment - Complaint - Toronto Water,one_period,high,138 requests
+Water Service Valve Leaking,2025-2026,Water Service Valve Leaking,same,high,126 requests
+Water Service Line - Low Pressure|| Low Flow - Ongoing - Non-residential,2025-2026,Water Service Line - Low Pressure / Low Flow,merged,high,Split and renamed in 2014 and 2022. 123 requests
+Unsafe Construction Site - Complaint - Toronto Water,2025-2026,Unsafe Construction Site - Complaint - Toronto Water,one_period,high,95 requests
+Staff - Compliment - Toronto Water,2025-2026,Staff - Compliment - Toronto Water,one_period,high,107 requests
+Park Water Feature Repairs,2025-2026,Park Water Feature Repairs,one_period,high,71 requests
+Salting - Toronto Water Asset or Site,2025-2026,Salting - Toronto Water Asset or Site,same,high,186 requests
+Emergency Watermain Turn-off,2025-2026,Emergency Watermain Turn-off,one_period,high,11 requests
+Watermain Emergency Valve - Turn Off,2025-2026,Watermain Emergency Valve - Turn Off,same,high,2 requests
+Watermain emergency Valve - Turn On,2025,Watermain emergency Valve - Turn On,same,high,1 requests
+Toronto Water Service Card Request,2026,Toronto Water Service Card Request,one_period,high,213 requests
+Catch basin (Storm) - Missing Cover,2026,Catch basin (Storm) - Missing Cover,same,high,1 requests

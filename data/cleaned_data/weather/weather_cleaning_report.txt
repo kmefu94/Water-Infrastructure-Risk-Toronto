@@ -1,0 +1,26 @@
+WEATHER — CLEANING REPORT
+==================================================
+
+Station: TORONTO CITY (6158355)
+Days: 5,844, none skipped
+Dropped, not reported by this station: data_quality, total_rain_mm, total_rain_flag, total_snow_cm, total_snow_flag, dir_of_max_gust_10s_deg, dir_of_max_gust_flag, spd_of_max_gust_kmh, spd_of_max_gust_flag
+
+Days with no reading, left blank:
+      max_temp_c  min_temp_c  total_precip_mm
+year                                         
+2010           2           1                2
+2011           0           0                0
+2012           2           1                6
+2013           4           1                5
+2014           5           3               12
+2015           4           2               13
+2016          10           4               52
+2017           8           4               15
+2018          18          13               18
+2019           3           3                3
+2020           4           4                4
+2021           3           3                3
+2022           1           1                1
+2023           1           1                1
+2024           3           3                3
+2025           6           6                6

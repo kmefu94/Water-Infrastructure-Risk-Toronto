@@ -1,0 +1,18 @@
+BASEMENT FLOODING — CLEANING REPORT
+==================================================
+
+Rows: 741
+basement_requests: 165,253 in 2005 to 2023
+  years where wards do not add to the City total: none
+  requests with no ward, left out: {2005: 105, 2006: 70, 2007: 40, 2008: 37, 2009: 249, 2010: 48, 2011: 21, 2012: 5, 2013: 11, 2014: 8, 2015: 13, 2016: 8, 2017: 14, 2018: 5, 2019: 12, 2021: 4, 2022: 8, 2023: 10}
+subsidies_approved: 48,893 in 2013 to 2023
+  years where wards do not add to the City total: none
+  requests with no ward, left out: {2017: 1, 2023: 2}
+storm_requests: 5,302, by year {2013: 4759, 2014: 514, 2015: 12, 2016: 8, 2017: 9}
+  wards where years do not add to the City total: none
+
+basement_requests   water or sewage in a basement: blocked drain, sewer backup or storm
+storm_requests      basement flooding from a storm (City code STEVN), created after July 8, 2013
+subsidies_approved  approved flood-protection subsidies, from 2013
+44 wards to 2018, 25 wards after. The 311 files switch one year earlier.
+Blank means not collected that year. It does not mean zero.

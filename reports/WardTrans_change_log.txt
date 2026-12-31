@@ -1,0 +1,444 @@
+CHANGE LOG: WardTrans and related files
+Date: 2026-12-30
+========================================================================
+How to read locations
+- "cell N" counts every cell from the top, starting at 1, text cells included.
+- "In [N]" is the number Jupyter shows beside a code cell. It changes if you rerun.
+- "line N" is the line inside that cell. View > Show Line Numbers.
+- "file line N" is the line in the raw .ipynb file, for a text editor or git diff.
+- "Search" is text to paste into Ctrl+F.
+Nothing is committed. Raw data was not changed.
+
+PART 1. FIXES TO YOUR EXISTING CELLS (pipeline/WardTrans.ipynb)
+------------------------------------------------------------------------
+
+[1] Imports added: re, ward_map
+  Where:   cell 1, In [1], line 7  | file line 16
+  Where:   cell 1, In [1], line 12  | file line 21
+  Search:  import utils.ward_map as wm
+  Why:     Needed by the ethnic matching and the ward number lookup.
+  Options: None worth noting.
+
+[2] Folder path updated to WaterProject
+  Where:   cell 3, In [3], line 2  | file line 64
+  Search:  path = "C:
+  Why:     You renamed the folder. Old path no longer exists.
+  Options: Path.cwd().parent / "data" / "cleaned_data" would survive another rename.
+
+[3] Ethnic: visible minority rows removed
+  Where:   cell 33, In [26], lines 3-7  | file lines 3571-3575
+  Search:  is_visible_minority
+  Why:     The sheet holds ethnic origin and visible minority together. Chinese, Filipino,
+           Korean and Japanese counted twice, and Black, South Asian, Arab and others were added
+           on top of the origins.
+  Options: Drop ethnic origin completely and keep only visible minority. You wanted granularity,
+           so both are kept. See [24].
+
+[4] Ethnic: match whole word starts
+  Where:   cell 36, In [28], lines 1-3  | file lines 3685-3687
+  Where:   cell 36, In [28], lines 6-182  | file lines 3690-3866  (each any(...) check now calls starts_word)
+  Search:  def starts_word
+  Why:     "edo" matched inside "macedonian", so Macedonian counted as Black. Same for
+           Djiboutian via "ibo"; that one now falls in other.
+  Options: An exact label dictionary, as you did for education. Safer, but about 380 labels to
+           list.
+
+[5] Ethnic: Eritrean, Turk and Indigenous labels mapped
+  Where:   cell 36, In [28], line 40  | file line 3724
+  Where:   cell 36, In [28], line 54  | file line 3738
+  Where:   cell 36, In [28], line 11  | file line 3695
+  Search:  "eritrean"
+  Why:     Eritrean and Turk fell into other, while Ethiopian and Turkish were mapped. North
+           American Indigenous, n.o.s. also fell into other, which only affects the detail file.
+           Eritrean and Turk are judgement calls.
+  Options: Leave in other. Guyanese (large) is still in other; it could join the Caribbean
+           labels.
+
+[6] Family: 2021 couple labels fixed
+  Where:   cell 50, In [38], lines 6-14  | file lines 4625-4633
+  Search:  couple_block
+  Why:     2021 uses "With children", not "With children at home". pct_with_children was blank
+           for all 25 wards. Only rows in the couple block are relabelled, since the household
+           block repeats the names.
+  Options: Relabel in the cleaning script so every notebook benefits.
+
+[7] Family: 2011 under-six label added
+  Where:   cell 50, In [38], line 19  | file line 4638
+  Search:  Under six years of age
+  Why:     2011 spells out "six". The group was dropped, which inflated the other 2011 child age
+           shares.
+  Options: Standardize labels in the cleaning script.
+
+[8] Households: missing dictionaries restored
+  Where:   cell 62, In [47], lines 1-36  | file lines 5726-5761
+  Search:  HOUSEHOLDS_GROUPS
+  Why:     HOUSEHOLDS_FEATURE_MAP and HOUSEHOLDS_DENOMINATOR_MAP were deleted between April 24
+           and May 2, so house_trans crashed. Rebuilt from the Jupyter checkpoint. Children and
+           lone-parent entries left out, because the function calculates those itself.
+  Options: Paste the original dictionaries back. They blank three children columns with the
+           current function.
+
+[9] Households: duplex counted as apartment
+  Where:   cell 62, In [47], line 21  | file line 5746
+  Search:  Apartment, duplex
+  Why:     You approved this. It matches the 2016 and 2021 dwellings table.
+  Options: Count duplex as attached in both tables, if building form matters more.
+
+[10] Households: family type denominator fixed
+  Where:   cell 62, In [47], lines 11-13  | file lines 5736-5738
+  Search:  pct_one_family
+  Why:     Shares were divided by multi-family plus non-family only. Ward 1 multi-family: 23.4%
+           before, 7.0% now. Non-family: 76.6% before, 23.0% now.
+  Options: Divide by the published household total row. Same result, but needs a change in the
+           function.
+
+[11] Income: household rows tagged
+  Where:   cell 69, In [52], lines 3-7  | file lines 7070-7074
+  Where:   cell 73, In [54], lines 108-109  | file lines 7258-7259
+  Search:  is_household
+  Why:     Five labels, $50,000 to $99,999, repeat in the personal income table. People were
+           being added to households. Ward 1 2021 mid income: 41.8% before, 27.5% now.
+  Options: Rename the two sections in the cleaning script.
+
+[12] Income: total now uses all 5 groups
+  Where:   cell 73, In [54], line 137  | file line 7287
+  Where:   cell 73, In [54], line 42  | file line 7192
+  Where:   cell 73, In [54], line 47  | file line 7197
+  Search:  # all 5 groups
+  Why:     The very high group was missing from the total, so shares summed above 1. Two
+           comments corrected to match the labels.
+  Options: Merge high and very high into one group.
+
+[13] Labour: broken filter fixed
+  Where:   cell 84, In [63], line 1  | file line 9159
+  Search:  a = labour[labour
+  Why:     The old line made a list, not a DataFrame, so the next line crashed.
+  Options: Delete the cell. It is exploration only.
+
+PART 2. NEW CELLS (pipeline/WardTrans.ipynb)
+------------------------------------------------------------------------
+
+[14] Household size, type and single parent, 2016 and 2021
+  Where:   cell 53 (text cell), lines 1-5  | file lines 4951-4955
+  Where:   cell 54, In [41], lines 1-67  | file lines 5059-5125
+  Search:  def transform_family_mix
+  Why:     households_long only covers 2011. The later years sit inside families_long. Single
+           parent uses census families in all years, so the definition stays the same. 2021
+           multi-family is blank because multigenerational households became their own group.
+  Options: Fill 2021 multi-family with multiple-family plus multigenerational households. That
+           overstates it against 2016.
+
+[15] Households, dwellings and family union (your TO DO)
+  Where:   cell 66 (text cell), lines 1-5  | file lines 6770-6774
+  Where:   cell 67, In [51], lines 1-23  | file lines 7013-7035
+  Search:  households_ready = pd.concat
+  Why:     Finishes the union planned at the top of the notebook. Children and single-parent
+           columns come from family only, since households_long uses a different denominator.
+  Options: Keep both versions under different names.
+
+[16] Labour: 2021 backfilled
+  Where:   cell 87 (text cell), lines 1-3  | file lines 9807-9809
+  Where:   cell 88, In [66], lines 2-22  | file lines 9834-9854
+  Search:  raw_2021
+  Why:     The modified workbook has no 2021 labour sheet, but the original City workbook does.
+           It is read only.
+  Options: Add a 2021Labour sheet to the modified workbook, or move this into
+           census_wide_to_long.py. Cleaner long term, but the first edits raw data.
+
+[17] Labour: mapping and transform
+  Where:   cell 89 (text cell), lines 3-9  | file lines 9864-9870
+  Where:   cell 90, In [67], lines 1-56  | file lines 9880-9935
+  Where:   cell 91, In [68], lines 1-3  | file lines 10041-10043
+  Search:  def transform_labour
+  Why:     Uses the mapping I proposed earlier. Participation is calculated because the source
+           only gives it by sex. unemployment_rate is also calculated, instead of using the
+           rounded published figure.
+  Options: Use industry shares instead of occupation. Industry codes did not get the 2021
+           manager reshuffle, so years compare better.
+
+[18] Population 8/8
+  Where:   cell 92 (text cell), line 1  | file line 10051
+  Where:   cell 93, In [69], lines 1-3  | file lines 10089-10091
+  Where:   cell 94 (text cell), lines 3-5  | file lines 10101-10103
+  Where:   cell 95, In [70], lines 1-55  | file lines 10113-10167
+  Where:   cell 96, In [71], lines 1-3  | file lines 10267-10269
+  Search:  def transform_population
+  Why:     Last of the 8 tables. Gives population, median age and 5 age groups. 2011 has no age
+           groups.
+  Options: Different age bands, or add density using 2023-wardprofiles-geographicareas.xlsx.
+           Your TODO mentions density; I did not add it.
+
+[19] Ward conventions and 311 link
+  Where:   cell 97 (text cell), lines 1-10  | file lines 10277-10286
+  Where:   cell 98, In [72], lines 1-17  | file lines 10477-10493
+  Where:   cell 99, In [73], lines 1-9  | file lines 10698-10706
+  Search:  ward_model
+  Why:     311 uses 44 wards to 2017 and 25 from 2018. Boundaries moved, so requests keep their
+           original ward. ward_311_lookup.csv links both eras to 25 wards by area share. Join on
+           ward_model + ward_num, multiply counts by share.
+  Options: Weight by population or watermain length instead of area. Area is weak where land is
+           empty: old ward 28 includes the Toronto Islands, so too much goes to ward 10 and too
+           little to ward 13. Another option is the City's 44-ward census profiles for 2011 and
+           2016, which need no crosswalk before 2018. Not downloaded.
+
+[20] Combine all tables
+  Where:   cell 100 (text cell), lines 1-3  | file lines 10714-10716
+  Where:   cell 101, In [74], lines 1-30  | file lines 11431-11460
+  Search:  ward_wide = (
+  Why:     One row per ward and year, key ward_num. pct_attached/other becomes
+           pct_attached_other here, since slashes are awkward in column names.
+  Options: Keep each topic as its own file.
+
+[21] Validation
+  Where:   cell 102 (text cell), line 1  | file line 11468
+  Where:   cell 103, In [75], lines 1-29  | file lines 11505-11533
+  Search:  SHARE_GROUPS
+  Why:     Stops the notebook if shares do not sum to 1, rows repeat, or a group is half filled.
+  Options: Your validate_dwellings_output covers dwellings only. Left as is, still not called.
+
+[22] Data gaps table
+  Where:   cell 104 (text cell), lines 1-3  | file lines 11541-11543
+  Where:   cell 105, In [76], lines 1-42  | file lines 11710-11751
+  Search:  GAP_REASONS
+  Why:     You asked to note gaps that cannot be reconciled. Blanks are not estimated.
+  Options: Carry the nearest census year forward, with a flag column.
+
+[23] Save outputs
+  Where:   cell 106 (text cell), line 1  | file line 11759
+  Where:   cell 107, In [77], lines 1-9  | file lines 11784-11792
+  Search:  out_dir
+  Why:     The notebook saved nothing before. Files go to the empty census_wards folder you had
+           made.
+  Options: Parquet, or DuckDB as planned in Mode 5.
+
+[24] Visible minority shares added (your request)
+  Where:   cell 39 (text cell), lines 1-7  | file lines 4008-4014
+  Where:   cell 40, In [31], lines 1-59  | file lines 4117-4175
+  Search:  VISIBLE_MINORITY_MAP
+  Why:     Counts each person once, and 2016 compares with 2021. Grouped as South Asian, East
+           Asian, Southeast Asian, Black, Latin American, Middle Eastern, multiple, other and
+           not a visible minority.
+  Options: Keep all 13 groups in the combined table. They are already in the detail file.
+           Filipino could stand alone.
+
+[25] 2021 Arab and Latin American swapped back
+  Where:   cell 40, In [31], lines 31-44  | file lines 4147-4160
+  Search:  vm_labels_swapped
+  Why:     The 2021 City workbook has these two rows swapped. 2021 ward values for Arab follow
+           Latin American origins (correlation 0.98), not Arab origins (0.08). In 2016 it was
+           the right way round. Raw data is unchanged. The swap only applies when the check
+           detects it.
+  Status:  Approved by project owner on 2026-12-30. Based on the pattern above, not confirmed
+           with Statistics Canada.
+  Noted:   A note column marks the affected rows in ward_ethnic_detail.csv and
+           ward_census_standard.csv. ward_census_gaps.csv lists it too. It affects
+           pct_vm_latin_american and pct_vm_middle_eastern in the wide and long tables.
+  Options: Report it to Toronto Open Data, and compare with Statistics Canada tables.
+
+[26] Detailed ethnicity file
+  Where:   cell 41 (text cell), lines 1-5  | file lines 4183-4187
+  Where:   cell 42, In [32], lines 1-29  | file lines 4385-4413
+  Search:  ethnic_detail = eth_all.copy()
+  Why:     Keeps every group and about 325 separate origins, so the multicultural detail is not
+           lost. in_both_years marks labels that exist in both 2016 and 2021.
+  Options: Put the top origins into the combined table as columns.
+
+[27] Origin columns renamed in the combined table
+  Where:   cell 101, In [74], lines 2-4  | file lines 11432-11434
+  Search:  pct_origin_
+  Why:     pct_black becomes pct_origin_black, and so on. Keeps response based shares apart from
+           pct_vm_ shares.
+  Options: Drop the origin columns and use the detail file.
+
+PART 3. OTHER EFFECTS ON WardTrans.ipynb
+------------------------------------------------------------------------
+- I ran the whole notebook top to bottom. All saved outputs and In [N] numbers were refreshed.
+- One empty cell at the bottom was removed.
+- Added .copy() to the first line of the ethnic filter cell and the income load cell, so the loaded data is not altered.
+- All other cells keep their original code.
+
+PART 4. OTHER FILES
+------------------------------------------------------------------------
+
+[28] Path updated to WaterProject, one line in each notebook
+  Where:   pipeline/TransHood.ipynb: cell 3, line 2  | file line 60
+  Where:   pipeline/TransformClimate.ipynb: cell 3, line 2  | file line 58
+  Where:   pipeline/311Transform.ipynb: cell 3, line 2  | file line 58
+  Where:   pipeline/Transform311.ipynb: cell 3, line 2  | file line 58
+  Where:   reports/Data_Inventory.ipynb: cell 20, line 2  | file line 430
+  Why:     Same folder rename. Saved outputs there still show the old path until rerun.
+
+[29] New files in data/transformed_data/census_wards/
+  ward_census_wide.csv: 75 rows, 80 columns, one row per ward and year
+  ward_census_long.csv: 4350 rows, 6 columns, one row per ward, year and metric
+  ward_311_lookup.csv: 100 rows, 7 columns, 311 ward to 25-ward, with area shares
+  ward_ethnic_detail.csv: 12800 rows, 9 columns, every ethnicity by ward and year
+  ward_census_gaps.csv: 63 rows, 5 columns, blanks and caveats
+
+[30] Ward boundary files downloaded from Toronto Open Data
+  Where:   data/raw_data/city-wards-boundaries/ (two zips, extracted to two folders)
+  Why:     Needed for era maps and the crosswalk. The folder was missing.
+  Options: Add city-wards to the dataset list in FetchRawData.ipynb. I did not.
+
+[31] pipeline/cleaning/clean_311.py
+  Line 10: imports parse_ward_number instead of apply_ward_25. Unused import re removed.
+  Line 19: FIRST_25_WARD_YEAR added.
+  Lines 36, 40, 41: labels corrected to match the data. Restores 4,598 requests (79,808 to 84,406). All other counts are identical.
+  Lines 86-93: original ward kept, ward_num and ward_model added. Stops if a ward number is too high for its model.
+  Lines 112-114: stops if a flood label matches nothing, so this cannot fail silently again.
+  Why:     The old code overwrote the 44-ward number with a rough 25-ward guess. 7 of 44 wards went to the wrong place, compared with the largest area overlap.
+  Options: Keep a rough 25-ward column beside the original.
+  Note:    ward numbers in 311_requests_clean.csv now mean the original ward. explore_311.csv was rebuilt too.
+
+[32] pipeline/ward_crosswalk.py rewritten
+  Why:     Paths were wrong, so it could not run. Now it splits old wards by area instead of picking one new ward.
+  Output:  data/cleaned_data/ward_crosswalk/ward_44_to_25_area.csv and neighbourhood_ward_crosswalk.csv
+  Options: src/utils/ward_map.py still holds the rough map. Nothing uses that part now, so you could delete it.
+
+[33] data/cleaned_data/311_label_map.csv, read by clean_311.py
+  What:    One row per water-related 311 request type and its standard name. clean_311.py uses it
+           to add standard_type to 311_requests_clean.csv. The City wording stays in
+           service_request_type. No rows or other columns changed.
+  Why:     Edit the CSV, rerun the script, and the output follows. Replaces label_map.csv, which
+           nothing read. Its census rows were dropped, standardize_census.py has its own mapping.
+  Check:   Rows with confidence = check are applied but not yet reviewed.
+  Also:    Neighbourhood matches moved to ward_crosswalk/neighbourhood_140_to_158.csv.
+  Added:   Watercourse Investigation is now in FLOOD_HIGH, approved by project owner. 125 rows added
+           (84,406 to 84,531), all other rows identical.
+  Limit:   Check Water Service Box and Locate / Adjust service box stay excluded, by owner decision.
+           Damaged Water Service Box is still included and stops after 2015. Do not read it as a trend.
+
+[34] 44-ward census profiles downloaded from Toronto Open Data
+  Where:   data/raw_data/ward-profiles-44-ward-model/ (2006, 2011, 2016, plus 2011 household survey)
+  Why:     Matches 2010-2017 311 data without a crosswalk. No script reads it yet.
+  Finding: 2016 population shows how far area shares are off (see [19]). Median error 3%, but
+           ward 13 is -59%, ward 11 +41%, ward 6 +23%, ward 7 -23%, ward 10 +22%, ward 23 -18%,
+           ward 25 +13%, ward 15 +12%. Do not use area shares for these wards.
+  Options: Analyse 2010-2017 on 44 wards, or weight the crosswalk by population.
+
+[35] Standardized census table
+  Script:  pipeline/cleaning/standardize_census.py (new)
+  Output:  data/cleaned_data/ward_census/ward_census_standard.csv
+  Covers:  44 wards for 2011 and 2016, 25 wards for 2011, 2016 and 2021. 20 sections plus
+           medians, averages and rates.
+  Why:     One label per concept across years, a section column so repeated labels cannot mix,
+           and ward_model so the two ward systems cannot mix. Reads the original workbooks.
+  Use:     Join on ward_model + ward_num. Keep level = leaf, then sum value by standard_label.
+  Checks:  Stops on unknown labels, missing sections, leaves that do not add up to the published
+           total, or wards that do not add up to the City. Shares match ward_census_wide.csv.
+  Caveats: 2011 income, education, labour and ethnicity come from a voluntary survey
+           (source = nhs_2011). Small ethnic groups there can be 0 for privacy.
+           Income tops out at $150,000 and over, so 2011 compares. label keeps the finer bracket.
+           2021 occupation and multiple-family households do not compare with earlier years.
+  Options: Add 2006 (44 wards), which is in the same City file. Not included, 311 starts in 2010.
+
+[36] New notebook: pipeline/WardTransform.ipynb
+  What:    29 cells, headings 1/8 to 8/8. Reads only ward_census_standard.csv.
+  Output:  data/transformed_data/census_wards/ward_features_wide.csv (163 rows: 44 wards x 2 years,
+           25 wards x 3 years), ward_features_long.csv, ward_features_gaps.csv.
+  Why:     Label fixes now live in standardize_census.py. This notebook only groups, calculates
+           shares and joins. Join on ward_model + ward_num.
+  Checks:  75 columns are shared with ward_census_wide.csv. 67 match within rounding. The 8
+           pct_origin_ columns differ on purpose: the old notebook dropped every "n.o.s." label.
+           That removed French in 2021 but not 2016. All origins are now counted.
+  Changed: pct_high_income and pct_very_high_income became pct_income_100k_150k and
+           pct_income_150k_plus, approved by project owner. The cutoff moved from $200,000 to
+           $150,000 so 2011 compares. median_household_income is new.
+  Helper:  src/utils/ethnic_groups.py holds the origin grouping, copied from WardTrans.ipynb.
+  Options: Keep the $200,000 cutoff, which leaves 2011 blank.
+           WardTrans.ipynb and its ward_census_* outputs are kept as your exploration record.
+
+[37] Watermain breaks: locations fixed, wards added (clean_watermain_breaks.py)
+  What:    Added longitude, latitude, x_2952, y_2952, location_note, ward_model, ward_num, ward_name,
+           ward_25_num, ward_25_name. Original columns and all 35,448 rows unchanged.
+  Why:     4 rows had wrong coordinates. All x/y values are in an old map system, which would shift
+           breaks away from pipes. The City shapefile puts 97% of breaks within 10 m of a pipe.
+  Wards:   ward_num is the 44-ward number, the model in effect for every break (1990 to 2016).
+           ward_25_num is there for 25-ward maps.
+  Options: Convert x/y ourselves from NAD27. Less accurate: 90% within 10 m, 4 rows still wrong.
+
+[38] Watermains: wards added (clean_watermains.py)
+  What:    Added mapped_length_m, ward_44_*, ward_25_*, wards_crossed_*. Original columns unchanged.
+           New file watermain_ward_lengths.csv: metres of each pipe in each ward.
+  Why:     1,035 pipes cross a 44-ward line. The pipe row shows the ward with most of its length.
+           Use the lengths file for ward totals such as breaks per km.
+  Options: Count a crossing pipe in every ward it touches.
+
+[39] Weather tidied (clean_weather.py)
+  What:    9 empty columns dropped, numbers stored as numbers, checks for skipped or repeated days,
+           new cleaning report. Kept values unchanged.
+
+[40] Climate tidied (clean_climate.py)
+  What:    Frost dates all written MM-DD. 2 trend rows moved to climate_trends_clean.csv.
+           Other values unchanged. Also fixed a bug that stopped the script (_id was renamed to id).
+
+[41] New files: src/utils/ward_assign.py (ward lookup by location), reports/Data_Limitations.md
+
+[42] Dashboard tables (pipeline/build_dashboard_data.py, new)
+  What:    Ward by month table, weather, census and map shapes. 44 wards, 2010 to 2017.
+  Output:  data/transformed_data/dashboard/
+
+[43] Demographics vs water risk (pipeline/analyze_demographics.py, new)
+  What:    Tests 14 demographic measures against breaks per km and flooding complaints per 1,000.
+           Repeats with pipe age, cast iron and density held equal, then also overall 311 use.
+  Why:     Project goal: patterns between demographics and water risk, by geography.
+  Result:  Low income vs flooding complaints is -0.66, and -0.08 once overall 311 use is held equal.
+           No measure has a clear link to breaks on its own.
+  Choices: Flooding = blocked catch basins, road ponding, sidewalk ponding. Driveways left out.
+           Census is the average of 2011 and 2016. p-values allow for neighbouring wards being alike.
+  Options: Count flooding per km2 instead of per resident. Include driveway ponding.
+
+[44] Break predictions (pipeline/train_break_model.py, new)
+  What:    Monthly breaks per ward from past breaks, pipe age, material and weather.
+  Result:  Average miss 1.43 breaks, simple past-average rule 1.55. Ward ranking no better (0.84 vs 0.86).
+  Limits:  City totals off 15% to 25% a year. 2017 cannot be checked.
+  Options: Simple rule only, easier to explain.
+
+[45] Dashboard (dashboard/app.py, dashboard/requirements.txt, .streamlit/config.toml, new)
+  What:    Streamlit page: patterns, break forecast, weather, one ward, limits.
+  Python:  Uses a project .venv. Anaconda's streamlit and plotly are damaged (files renamed .c~).
+           Anaconda was not changed.
+
+[46] Precipitation added (build_dashboard_data.py, dashboard/app.py weather page)
+  What:    Monthly precipitation, monthly flooding complaints, and complaints a day by rain amount.
+           New columns flood_requests, precip_mm, precip_days_read. New file flood_by_rain.csv.
+  Result:  5 complaints a day with no rain, 33 at 25 to 50 mm, 76 over 50 mm (9 days only).
+  Limits:  Missing days are not filled, so some months read low. Worst in 2016. Dashboard lists them.
+  Note:    Break predictions unchanged. Precipitation is not used in them.
+
+[47] New raw downloads, approved by project owner (Toronto Open Data)
+  Where:   data/raw_data/elevation/, basement-flooding-by-ward/, flood-reporting/
+
+[48] Elevation cleaned (pipeline/cleaning/clean_elevation.py, new)
+  What:    2.6 million triangles became one row per 50 m square: height, slope, height against the
+           land within 500 m, wards, and whether a water main street crosses it. Lake removed.
+  Output:  data/cleaned_data/elevation/elevation_grid_50m.csv (256,486 squares), cleaning report
+  Choices: Height is read at the middle of each square. Ward figures use street squares only, so
+           ravines and parks do not count.
+  Options: Smaller squares, a wider or narrower comparison than 500 m.
+
+[49] Basement flooding cleaned (pipeline/cleaning/clean_basement_flooding.py, new)
+  What:    Basement requests 2005 to 2023, storm-only requests 2013 to 2017, subsidies 2013 to 2023.
+  Output:  data/cleaned_data/basement_flooding/basement_flooding_clean.csv (741 rows), cleaning report
+  Checks:  Wards plus no-ward requests add up to every City total.
+  Wards:   This file uses 44 wards to 2018 and 25 from 2019. The 311 files switch in 2018.
+
+[50] Terrain and basement flooding added (analyze_demographics.py, dashboard/app.py)
+  What:    Average elevation, nearly flat streets (under 1% slope), low-lying streets (over 2 m below
+           the land within 500 m). Two new flooding measures: all basement requests, storm only.
+  Result:  No terrain measure has a clear link to any flooding or break measure at ward level.
+           Earlier demographic results unchanged.
+
+[51] Elevation, income and flooding compared (analyze_demographics.py, dashboard/app.py)
+  What:    Wards split in thirds by elevation, new file income_terrain.csv.
+  Result:  Low income vs elevation is +0.18, not a clear link. Poorer wards do not sit lower.
+
+[52] This file: reports/WardTrans_change_log.txt
+
+REVIEW FIRST
+------------------------------------------------------------------------
+1. [25] Arab and Latin American swap. Approved, confirm with Statistics Canada if possible.
+2. [17] Occupation or industry. 2021 occupation does not compare with 2016.
+3. [34] Area shares for 311 before 2018 are badly off in 8 wards.
+4. [5]  Eritrean and Turk mapping.
+5. [33] 311_label_map.csv rows with confidence = check.
