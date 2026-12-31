@@ -1,0 +1,4 @@
+measure,label,r,p,p_adjusted
+elevation_m,Average elevation,0.18035097655615684,0.0752,0.22560000000000002
+pct_flat,Nearly flat streets,0.1274931287964392,0.4542,0.4542
+pct_low_lying,Low-lying streets,-0.1902177748046375,0.3364,0.4542

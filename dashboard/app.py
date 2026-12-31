@@ -28,6 +28,7 @@ RISKS = {
     "breaks_per_km": ("Water main breaks per km of pipe a year", "{:.3f}"),
 }
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+LINK_CUTOFF = 0.4      # first tab only, chosen by project owner. Details uses p-values.
 LOW_IS_NOTABLE = ("median_household_income", "pct_university_plus", "pct_vm_not_visible_minority", "elevation_m")
 CONTROL_NAMES = {
     "none": "Nothing held equal",
@@ -38,7 +39,7 @@ CONTROL_NAMES = {
 
 @st.cache_data
 def load(built):        # built: file times, so rebuilt tables are read again
-    names = ["ward_risk", "demographic_links", "area_test", "ward_month", "break_backtest", "break_scores", "break_scenarios", "flood_by_rain", "income_terrain"]
+    names = ["ward_risk", "demographic_links", "area_test", "ward_month", "break_backtest", "break_scores", "break_scenarios", "flood_by_rain", "income_terrain", "ward_census"]
     tables = {n: pd.read_csv(DATA / f"{n}.csv") for n in names}
     for t in tables.values():
         if "ward_name" in t:        # two wards share each name, the number tells them apart
@@ -130,14 +131,110 @@ def link(outcome, measure, controls):
     return links[(links["outcome"] == outcome) & (links["measure"] == measure) & (links["controls"] == controls)].iloc[0]
 
 
-st.title("Toronto water risk and demographics")
-st.caption("44 wards, 2010 to 2016. Terrain is from a 2023 survey. Demographics average the 2011 and 2016 census. Patterns between wards, not causes and not households.")
+st.title("Are income, elevation and flooding connected?")
+simple, details = st.tabs(["The short version", "Details"])
+
+with simple:
+    poor, ground, street, basement, calls = "pct_low_income_lim_at", "elevation_m", "flood_per_1k", "basement_per_1k", "all_311_per_1k"
+    st.markdown("### Wealthier areas report more street flooding. Elevation: no clear connection.")
+    st.markdown("We compared 44 areas of Toronto, called wards, from 2010 to 2016. Flooding here means **reports** residents made to the city "
+                "through its 311 service. It is not a measure of every flood.")
+
+    rich = "pct_income_150k_plus"
+    areas = wards.merge(T["ward_census"].groupby("ward_num", as_index=False)[rich].mean(), on="ward_num")      # copy, so Details is unchanged
+    for col, (key, title, colors, words, tick) in zip([*st.columns(2), *st.columns(2)], [
+            (poor, "People on low incomes", ORANGES, "{:.0%} of people on low incomes", ".0%"),
+            (rich, "High earners: households making $150,000 or more", ORANGES, "{:.0%} of households make $150,000 or more", ".0%"),
+            (ground, "Height of the land, metres", BLUES, "{:.0f} metres above sea level", ".0f"),
+            (street, "Street flooding reports", BLUES, "{:.1f} reports per 1,000 residents a year", ".1f")]):
+        with col:
+            draw(ward_map(areas, areas[key], areas["ward_name"] + "<br>" + areas[key].map(words.format), colors,
+                          title=title, tickformat=tick), f"simple_{key}")
+    st.caption("Darker means more, or higher. Point at an area to see its numbers.")
+
+    def verdict(*scores):
+        linked = [abs(r) > LINK_CUTOFF for r in scores]
+        return "**Connected**" if all(linked) else "**Mixed: depends on income measure**" if any(linked) else "No clear connection"
+
+    def both_scores(measure, low_score):
+        high_score = areas[rich].rank().corr(areas[measure].rank())
+        return f"{verdict(low_score, high_score)}  \nLow incomes {low_score:+.2f}, high earners {high_score:+.2f}"
+
+    def by_third(measure):
+        return areas.groupby(pd.qcut(areas[measure], 3, labels=["least", "middle", "most"]), observed=True)[[ground, street, basement, calls]].mean()
+
+    income, earners, terrain = by_third(poor), by_third(rich), by_third(ground)
+    a, b, c = st.columns(3)
+    with a:
+        st.subheader("Income and flooding")
+        st.markdown(f"Street flooding: {both_scores(street, link(street, poor, 'none')['r'])}")
+        st.markdown(f"Basement flooding: {both_scores(basement, link(basement, poor, 'none')['r'])}")
+        st.markdown(f"Wealthier areas report **more** street flooding. Reports per 1,000 residents a year: {earners.loc['most', street]:.1f} in the third of wards "
+                    f"with the most high earners, {earners.loc['least', street]:.1f} in the third with the fewest.")
+    with b:
+        st.subheader("Elevation and flooding")
+        for name, measure in [("Street", street), ("Basement", basement)]:
+            r = link(measure, ground, "none")["r"]
+            st.markdown(f"{name} flooding: {verdict(r)}  \nScore {r:+.2f}")
+        st.markdown(f"Higher areas report slightly less. Street reports per 1,000 residents a year: {terrain.loc['most', street]:.1f} in the highest third "
+                    f"of wards, {terrain.loc['least', street]:.1f} in the lowest third.")
+    with c:
+        st.subheader("Income and elevation")
+        st.markdown(f"Height of the land: {both_scores(ground, T['income_terrain'].set_index('measure').loc[ground, 'r'])}")
+        st.markdown(f"Poorer areas sit only slightly higher: {income.loc['most', ground]:.0f} metres on average in the poorest third of wards, "
+                    f"{income.loc['least', ground]:.0f} in the wealthiest third.")
+    st.caption(f"Scores run from -1 to +1, and 0 means no connection. We call it connected when the score is beyond {LINK_CUTOFF} either way. "
+               "Minus means one goes up as the other goes down. \"Poorest\" means the largest share of people on low incomes. "
+               "\"Mixed\" means only one of the two income scores is past the line, so do not rely on it. "
+               "The high earner scores have not had the stricter test used in Details.")
+
+    st.subheader("Why would poorer areas report less flooding?")
+    st.markdown(f"""
+- **They contact the city less about everything.** The poorest third of wards make {income.loc['most', calls]:.0f} requests of any kind per 1,000 residents a year. The wealthiest third make {income.loc['least', calls]:.0f}.
+- **Once we account for that, the street flooding connection almost disappears.** The comparison also allows for pipes and how crowded each area is.
+- **Some homes have no basement.** Apartment residents cannot report a flooded one.
+""")
+    st.info("**Fewer reports does not mean fewer floods.** Poorer areas may flood just as often and report it less. This data cannot tell us.")
+
+    st.subheader("Surprising findings")
+    st.markdown("Three wards that do not fit what you might expect. We picked them by hand as examples. Ranks are out of 44 wards, and 1st is the highest.")
+
+    def place(num, measure):
+        n = int(wards.set_index("ward_num")[measure].rank(ascending=False, method="min")[num])
+        return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+    surprises = [       # ward number, what is odd, a possible reason
+        (16, "High and wealthy, but the most street flooding reports",
+         "Possible reasons: residents here contact the city a lot, and some streets sit in dips even though the ward is high."),
+        (11, "Poorer, but many flooding reports",
+         "Poorer wards usually report less. This one does not, so it may be worth a closer look."),
+        (28, "The lowest ground, but few flooding reports",
+         "Possible reasons: residents here contact the city less, and most live in apartments, so few have a basement to report.")]
+    for col, (num, headline, reason) in zip(st.columns(3), surprises):
+        me = wards[wards["ward_num"] == num].iloc[0]
+        with col:
+            fig = go.Figure(go.Choropleth(
+                geojson=SHAPES, featureidkey="properties.ward_num", locations=wards["ward_num"], z=(wards["ward_num"] == num).astype(int),
+                zmin=0, zmax=1, colorscale=[[0, GREY], [1, ORANGE]], showscale=False, marker=dict(line=dict(color="white", width=1)),
+                text=wards["ward_name"], hovertemplate="%{text}<extra></extra>"))
+            draw(finish_map(fig, me["ward_name"], 230, None), f"surprise_{num}")
+            st.markdown(f"""**{headline}**
+
+- Height of the land: {place(num, ground)} ({me[ground]:.0f} metres)
+- People on low incomes: {place(num, poor)} ({me[poor]:.0%})
+- Street flooding reports: {place(num, street)} ({me[street]:.1f} per 1,000 a year)
+- Basement flooding reports: {place(num, basement)} ({me[basement]:.1f} per 1,000 a year)
+- All requests to the city: {place(num, calls)}""")
+            st.caption(reason)
+    st.caption("The reasons are guesses that fit the numbers. We have not tested them.")
+
+details.caption("44 wards, 2010 to 2016. Terrain is from a 2023 survey. Demographics average the 2011 and 2016 census. Patterns between wards, not causes and not households.")
 
 low = {c: link("flood_per_1k", "pct_low_income_lim_at", c)["r"] for c in CONTROL_NAMES}
 height = {c: link("flood_per_1k", "elevation_m", c) for c in CONTROL_NAMES}
 break_links = links[(links["outcome"] == "breaks_per_km") & (links["controls"] == "none") & (links["group"] == "Demographic")]
 strongest, any_break_link = break_links["r"].abs().max(), (break_links["p_adjusted"] < 0.05).any()
-a, b, d, c = st.columns(4)
+a, b, d, c = details.columns(4)
 d.metric("Street flooding vs elevation", f"{height['none']['r']:+.2f}")
 d.caption(f"{'Clear link' if height['none']['p_adjusted'] < 0.05 else 'Not a clear link'}. "
           f"With density, pipes and 311 use held equal: {height['pipes_density_311use']['r']:+.2f}.")
@@ -148,14 +245,14 @@ b.caption("Link mostly goes away. It may reflect who calls 311, not where it flo
 c.metric("Strongest break link to any demographic", f"{strongest:.2f}")
 c.caption("Some links pass the test." if any_break_link else "No demographic measure has a clear link to breaks on its own.")
 
-row = st.columns([2, 2, 2])
+row = details.columns([2, 2, 2])
 risk = row[0].selectbox("Water risk", list(RISKS), format_func=lambda k: RISKS[k][0])
 measure = row[1].selectbox("Demographic or terrain", list(LABELS), index=list(LABELS).index("pct_low_income_lim_at"), format_func=LABELS.get)
 ward_names = wards.sort_values("ward_name")
 picked = row[2].selectbox("Outline a ward", [None, *ward_names["ward_num"]],
                           format_func=lambda n: "None" if n is None else wards.set_index("ward_num").loc[n, "ward_name"])
 
-tab_patterns, tab_forecast, tab_time, tab_ward, tab_limits = st.tabs(
+tab_patterns, tab_forecast, tab_time, tab_ward, tab_limits = details.tabs(
     ["Demographics and terrain", "Break forecast", "Weather and years", "One ward", "Limits"])
 
 with tab_patterns:

@@ -1,0 +1,11 @@
+method,year,mean_error,poisson_deviance,ward_rank_match,predicted_over_actual
+predicted,2013,1.3629,1.6979,0.8963,0.751
+predicted,2014,1.3509,1.6254,0.9073,0.8503
+predicted,2015,1.5518,1.9709,0.8381,0.8434
+predicted,2016,1.4497,1.8783,0.7374,1.242
+predicted,all,1.4288,1.7931,0.8448,0.8969
+simple_rule,2013,1.3475,1.645,0.927,0.787
+simple_rule,2014,1.6873,2.3459,0.9005,0.7637
+simple_rule,2015,1.6696,2.3301,0.824,0.7714
+simple_rule,2016,1.4858,1.9091,0.7868,1.2816
+simple_rule,all,1.5475,2.0575,0.8596,0.8693
