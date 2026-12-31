@@ -4,6 +4,14 @@
 
 > **Historical data, 2010 to 2016. Not current conditions.** It counts complaints, not measured floods, across Toronto's old 44 wards.
 
+## Goal
+
+I wanted to find out whether socioeconomic factors, based on where people live, help predict which parts of Toronto flood the most.
+
+**What I found:** this data gives no clear evidence that they do. Lower-income wards report less street flooding, but most of that link fades once overall 311 use is counted. The flooding data comes from 311 requests, so it shows who reported a flood, not every place that flooded. It cannot rule an effect in or out.
+
+**What turned out to be worth noting:** how much an area uses 311 may shape what the city sees. Complaint data can make some areas look safer than they are.
+
 ## Summary
 
 - **Poorer areas may report less, not flood less.** The poorest third of wards make 37% fewer street flooding reports per resident than the wealthiest third. Per non-water 311 request, the gap is only 5%. This is not proven.
@@ -345,6 +353,20 @@ Flooding and 311 are per 1,000 residents a year. Breaks are per km of pipe a yea
 | 42 | Scarborough-Rouge River | 158 | 17.4% | 9.7% | $66,864 | 0.61 | 0.81 | 94 | 0.040 |
 | 43 | Scarborough East | 139 | 25.1% | 8.9% | $53,960 | 1.28 | 2.22 | 111 | 0.181 |
 | 44 | Scarborough East | 110 | 10.9% | 20.8% | $88,541 | 1.69 | 2.04 | 150 | 0.053 |
+
+## How this was built
+
+**My work**
+
+- Set the question, directed the analysis, and decided what to keep, change and publish.
+- Sourced the data from Toronto Open Data and Environment Canada: `pipeline/FetchRawData.ipynb`.
+- Profiled and compared the datasets: `reports/Data_Inventory.ipynb`.
+- Wrote the early transformation notebooks in pandas, including `pipeline/WardTrans.ipynb`, which turns the ward census sheets into features.
+- Questioned the results. Asking about high incomes as well as low showed that the basement flooding link was fragile. Asking for the counts to be reconciled uncovered cancelled requests being counted inconsistently.
+
+**AI assistance**
+
+I used Claude as a coding tool. Under my direction it wrote most of the code for the dashboard, statistical tests, break model and charts, and drafted most of this page. It also made later fixes and additions to `WardTrans.ipynb`, and helped build `WardTransform.ipynb`.
 
 ## Run the dashboard
 
