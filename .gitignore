@@ -1,5 +1,7 @@
-# personal settings
-.claude/settings.local.json
+# personal settings and Claude files
+.claude/
+CLAUDE.md
+ClaudeAutomate/
 .idea/
 
 # Python and notebooks
