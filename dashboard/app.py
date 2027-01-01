@@ -22,17 +22,22 @@ ORANGES = ["#fde3d3", "#fac3a3", "#f79c6b", "#f47230", "#cf5716", "#a3410d", "#7
 DIVERGING = [[0, "#257de0"], [0.5, "#efefef"], [1, "#ec4647"]]
 
 RISKS = {
-    "flood_per_1k": ("Street flooding per 1,000 residents a year", "{:.2f}"),
-    "basement_per_1k": ("Basement flooding per 1,000 residents a year", "{:.2f}"),
-    "storm_per_1k": ("Storm basement flooding per 1,000, 2013-16", "{:.2f}"),
+    "flood_per_1k": ("Street flooding reports per 1,000 residents a year", "{:.2f}"),
+    "basement_per_1k": ("Basement flooding reports per 1,000 residents a year", "{:.2f}"),
+    "storm_per_1k": ("Storm basement reports per 1,000 residents, 2013-16", "{:.2f}"),
     "breaks_per_km": ("Water main breaks per km of pipe a year", "{:.3f}"),
 }
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 LOW_IS_NOTABLE = ("median_household_income", "pct_university_plus", "pct_vm_not_visible_minority", "elevation_m")
+FEATURE_NAMES = {
+    "Pipes and density": "Pipes, crowding", "Demographics": "Residents", "Terrain": "Land",
+    "Pipes, density, demographics": "Pipes, crowding, residents", "Same + terrain": "...plus land",
+    "Same + terrain + overall 311 use": "...plus land and 311 use",
+}
 CONTROL_NAMES = {
-    "none": "Nothing held equal",
-    "pipes_density": "Same pipes and density",
-    "pipes_density_311use": "Same pipes, density and overall 311 use",
+    "none": "No allowance made",
+    "pipes_density": "Allowing for pipes and crowding",
+    "pipes_density_311use": "Allowing for pipes, crowding and overall 311 use",
 }
 
 
@@ -97,8 +102,8 @@ def overlap_map(df, risk, measure, measure_name, high_is_risk, picked):
     a = df[risk].rank(pct=True) > 2 / 3
     b = df[measure].rank(pct=True) > 2 / 3 if high_is_risk else df[measure].rank(pct=True) <= 1 / 3
     side = "high" if high_is_risk else "low"
-    groups = [("Neither", ~a & ~b, GREY), ("High on water measure only", a & ~b, BLUE),
-              (f"{side.capitalize()} on second measure only", ~a & b, AQUA), ("Both", a & b, ORANGE)]
+    groups = [("Neither", ~a & ~b, GREY), ("High on water problem only", a & ~b, BLUE),
+              (f"{side.capitalize()} on the comparison only", ~a & b, AQUA), ("Both", a & b, ORANGE)]
     fig = go.Figure()
     for name, mask, color in groups:
         d = df[mask]
@@ -106,7 +111,7 @@ def overlap_map(df, risk, measure, measure_name, high_is_risk, picked):
             geojson=SHAPES, featureidkey="properties.ward_num", locations=d["ward_num"], z=[0] * len(d), showscale=False,
             colorscale=[[0, color], [1, color]], marker=dict(line=dict(color="white", width=1)), name=f"{name} ({len(d)})",
             showlegend=False, text=d["ward_name"] + f"<br>{name}", hovertemplate="%{text}<extra></extra>"))
-    finish_map(fig, "Where they overlap (top third of wards)", 330, picked)
+    finish_map(fig, "Where the two overlap", 330, picked)
     return fig, [(n, c, int(m.sum())) for n, m, c in groups], df[a & b]
 
 
@@ -125,15 +130,21 @@ if not all((DATA / n).exists() for n in needed):
 T, SHAPES = load(tuple(f.stat().st_mtime for f in sorted(DATA.iterdir())))
 wards, links, monthly = T["ward_risk"], T["demographic_links"], T["ward_month"]
 LABELS = links.drop_duplicates("measure").set_index("measure")["label"].to_dict()
+LABELS.update({"pct_low_income_lim_at": "People with low incomes", "median_household_income": "Typical household income", "unemployment_rate": "People out of work",
+               "pct_university_plus": "People with a university degree", "pct_apartment": "People living in apartments", "elevation_m": "Average height of the land",
+               "pct_low_lying": "Streets lower than the land around them"})
+links["label"] = links["measure"].map(LABELS)
 
 
 def link(outcome, measure, controls):
     return links[(links["outcome"] == outcome) & (links["measure"] == measure) & (links["controls"] == controls)].iloc[0]
 
 
-st.title("Toronto water infrastructure risk: separating complaints from actual risk")
-st.warning("**Historical data, 2010 to 2016. Not current conditions.** It counts complaints, not measured floods, across Toronto's old 44 wards.")
-simple, details = st.tabs(["The short version", "Details"])
+st.title("Do flooding complaints show where Toronto really floods?")
+st.markdown("When a street floods in Toronto, people can report it to the city. We compared those reports with income, height of the land, rain and broken water pipes, "
+            "to see what they can and cannot tell us.")
+st.warning("**This is history, not today.** The data covers 2010 to 2016. It counts the times people *reported* flooding. Nobody measured the floods themselves.")
+simple, details = st.tabs(["Summary", "Explore the data (more technical)"])
 
 with simple:
     poor, rich, ground = "pct_low_income_lim_at", "high_earner", "elevation_m"
@@ -143,82 +154,110 @@ with simple:
     thirds = rates.set_index("income_third")
     few, many = thirds.loc["Fewest low incomes"], thirds.loc["Most low incomes"]
     less = lambda col: 1 - many[col] / few[col]
+    per_day = rain[rain["request_group"] == "Street flooding"].set_index(["days_used", "rain_two_days"])["per_day"]
+    times = {v: per_day[(v, "25 to 50 mm")] / per_day[(v, "No rain")] for v in ["All days", "Without 2013"]}
 
-    rainy = rain.iloc[4]
-    st.markdown("### Flooding complaints alone cannot show where Toronto really floods.")
+    st.header("The main finding")
+    st.markdown("### No. Complaints show who reports flooding, not everywhere it happens.")
+    st.markdown("Poorer areas report less street flooding. But they also report less of everything else, such as missed garbage pickup. "
+                "So fewer flooding reports may mean **fewer people reporting**, not **fewer floods**.")
     a, b, c = st.columns(3)
-    a.metric("Street flooding reports per resident", f"{less('street_per_1k_people'):.0%} lower", help="Reports made to 311, the city's phone and online service for problems.")
-    a.caption("Poorest third of wards, against the wealthiest third.")
-    b.metric("Per non-water 311 request", f"{less('street_per_1k_non_water'):.0%} lower")
-    b.caption("Same reports, against other 311 use.")
-    c.metric("After 25 to 50 mm of rain", f"{rainy['per_day'] / rain.iloc[0]['per_day']:.0f} times the reports")
-    c.caption("Whole city, against dry days.")
-    st.markdown(f"""
-- **Poorer areas may report less, not flood less.** They contact the city less about everything, so the flooding gap nearly closes. This is not proven.
-- **Heavy rain drives reports.** Light rain barely changes them.
-- **Height of the land shows no reliable link** to flooding reports, using ward averages.
-- **Water main breaks are hard to predict ahead.** Without knowing the weather, our model is no better than past averages.
-- **What to do:** never rank areas by complaints alone. Check some streets for real flooding.
-""")
-    st.caption("\"Poorest\" means the largest share of people on low incomes. \"Wealthiest\" means the smallest share. The four numbered sections below give the evidence.")
+    a.metric("Poorer areas: street flooding reports", f"{less('street_per_1k_people'):.0%} fewer")
+    a.caption("Compared with wealthier areas, for the same number of residents.")
+    b.metric("Poorer areas: all other reports", f"{less('non_water_per_1k_people'):.0%} fewer")
+    b.caption("Reports about anything except water, compared the same way. The gap is almost as big.")
+    c.metric("After heavy rain: street flooding reports", f"{times['All days']:.0f} times as many")
+    c.caption("Across the whole city, compared with a dry day. Heavy rain here means 25 to 50 mm over two days.")
 
-    st.header("What we set out to do")
     st.markdown("""
-The goal was to find which parts of Toronto are most at risk of flooding, and whether income and other social factors help predict it.
+**The other findings**
+- **Rain clearly matters.** Heavy rain brings many more flooding reports. Light rain barely changes them.
+- **High ground is not clearly safer.** We found no reliable link between an area's average height and its street flooding reports.
+- **Broken water pipes are hard to predict.** Breaks rise in cold months, but nobody knows the weather months ahead.
+- **The lesson for the city:** do not decide which areas need help by counting complaints alone.
+""")
 
-We could not find accurate flooding data. The best open data was 311 requests and the City's water main pipe and break records, so we used those as **stand-ins**.
-That changed what we could answer: 311 shows who reported a flood, not every place that flooded.
+    with st.expander("**New to this? Six terms used on this page**", expanded=True):
+        st.markdown("""
+| Term | What it means |
+|---|---|
+| **311** | The phone number and website people use to tell the city about a problem, such as a flooded road or missed garbage |
+| **Street flooding report** | Someone told 311 about water on a road or sidewalk, or a blocked street drain |
+| **Basement flooding report** | Someone reported water or sewage in a basement. This includes blocked drains, not only storms |
+| **Ward** | One of the 44 areas the city was divided into. Each had about 60,000 people |
+| **Water main** | A large pipe under the street that carries drinking water. When one cracks, it is called a break |
+| **Poorer and wealthier areas** | We sorted the wards by how many people live on low incomes, then split them into three groups. "Poorer" is the third with the most, "wealthier" is the third with the fewest |
+""")
 
-**What we found along the way:**
-- **Income and flooding:** no clear evidence that income affects where it floods. This data cannot rule it in or out.
-- **Reporting:** how much an area uses 311 may shape what the city sees.
-- **Water main breaks:** the City confirms these, so they do not depend on 311 reports alone. They rise in cold months and show no clear link to ward income.
+    st.header("Why we did this")
+    st.markdown("""
+We wanted to find which parts of Toronto are most likely to flood, and whether income or other social factors help predict it.
+
+There was a problem: **we could not find accurate records of where it flooded.** The best public data we found was 311 reports and the city's records of its water pipes.
+So we used reports as a stand-in for floods, and then had to ask how far reports can be trusted. That question became the main finding.
+
+**What we can and cannot say about income:** we found no clear evidence that income affects *where it floods*. This data cannot prove it or rule it out.
 """)
 
     # ---------------------------------------------------------------- 1
-    st.header("1. What do residents report?")
+    st.header("1. What do we actually know?")
+    st.markdown("A report is not the same as a flood. Some floods are never reported. Some are reported several times.")
     st.markdown(f"""
-| | What it is | What we have, 2010 to 2016 |
+| | What it tells us | How many, 2010 to 2016 |
 |---|---|---|
-| **Complaint** | Someone told the city about a problem | {wards['flood_requests'].sum():,.0f} street flooding reports |
-| **Confirmed failure** | The city recorded a broken water main | {wards['breaks'].sum():,.0f} breaks |
-| **Actual flood** | Water was really there, reported or not | **Nothing. We have no record of this.** |
+| **A report** | Someone told the city about street flooding | {wards['flood_requests'].sum():,.0f} |
+| **A confirmed break** | The city recorded a broken water main | {wards['breaks'].sum():,.0f} |
+| **A real flood** | Water was there, whether or not anyone reported it | **Unknown. We have no record of this** |
 """)
     st.write("")
+    st.markdown("**Four maps of the same city.** Each shape is one ward. Darker means more, or higher ground. Point at a ward, or tap it, to see its name and number.")
     areas = wards.merge(T["ward_census"].groupby("ward_num", as_index=False)["pct_income_150k_plus"].mean().rename(columns={"pct_income_150k_plus": rich}), on="ward_num")
     for col, (key, title, colors, words, tick) in zip([*st.columns(2), *st.columns(2)], [
-            (poor, "People on low incomes", ORANGES, "{:.0%} of people on low incomes", ".0%"),
-            (rich, "High earners: households making $150,000 or more", ORANGES, "{:.0%} of households make $150,000 or more", ".0%"),
-            (ground, "Height of the land, metres", BLUES, "{:.0f} metres above sea level", ".0f"),
-            (street, "Street flooding reports per 1,000 residents a year", BLUES, "{:.1f} reports per 1,000 residents a year", ".1f")]):
+            (poor, "Where more people have low incomes", ORANGES, "{:.0%} of people have low incomes", ".0%"),
+            (rich, "Where more homes earn $150,000 or more", ORANGES, "{:.0%} of homes earn $150,000 or more", ".0%"),
+            (ground, "Where the land is higher (metres above sea level)", BLUES, "{:.0f} metres above sea level", ".0f"),
+            (street, "Where street flooding is reported more", BLUES, "{:.1f} reports a year for every 1,000 residents", ".1f")]):
         with col:
             draw(ward_map(areas, areas[key], areas["ward_name"] + "<br>" + areas[key].map(words.format), colors,
                           title=title, tickformat=tick), f"simple_{key}")
-    st.caption("Darker means more, or higher. Point at an area to see its numbers.")
+    st.markdown("**What to notice:** compare the first map with the last. Areas with more low incomes often have fewer flooding reports. Section 2 asks why.")
 
     # ---------------------------------------------------------------- 2
-    st.header("2. Can we trust complaints to show risk?")
-    st.markdown("**Not on their own.** The same reports tell two different stories, depending on what you divide them by.")
-    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.08, subplot_titles=["Per 1,000 residents a year", "Per 1,000 non-water 311 requests"])
-    names = ["Wealthiest third", "Middle third", "Poorest third"]
+    st.header("2. Do poorer areas flood less, or just report less?")
+    st.markdown("Picture two streets with the same flood. On one, people call the city about every problem. On the other, they rarely call. "
+                "The first street looks worse on paper, even though both flooded.")
+    st.markdown("To check for this, we counted flooding reports in two ways:")
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.08, subplot_titles=["For every 1,000 residents, per year", "For every 1,000 other reports"])
+    names = ["Wealthier", "Middle", "Poorer"]
     for i, (col, words) in enumerate([("street_per_1k_people", "{:.1f}"), ("street_per_1k_non_water", "{:.1f}")], 1):
         fig.add_trace(go.Bar(x=names, y=rates[col], marker=dict(color=BLUE, cornerradius=4), width=0.55, showlegend=False,
                              text=rates[col].map(words.format), textposition="outside", cliponaxis=False,
-                             hovertemplate="%{x}: %{text} street flooding reports<extra></extra>"), row=1, col=i)
+                             hovertemplate="%{x} areas: %{text} street flooding reports<extra></extra>"), row=1, col=i)
         fig.update_yaxes(range=[0, rates[col].max() * 1.2], showticklabels=False, showgrid=False, row=1, col=i)
     style(fig, 290)
     fig.update_xaxes(showgrid=False)
     fig.update_annotations(font_size=14)
     draw(fig, "simple_rates")
-    st.caption("Street flooding reports. Left: poorer wards look safer. Right: they look about the same.")
+    st.caption("Number of street flooding reports. \"Other reports\" means everything people told 311 about, except water problems.")
+    st.markdown(f"""
+- **Left:** counted by residents, poorer areas report {less('street_per_1k_people'):.0%} less flooding. They look safer.
+- **Right:** counted against how much each area reports other problems, the gap shrinks to {less('street_per_1k_non_water'):.0%}. They look about the same.
+""")
+    st.info("**Fewer reports does not mean fewer floods.** Poorer areas may flood just as often and report it less. The data fits that idea, but does not prove it.")
+    st.markdown("""
+**Why we are not certain**
+- People may contact the city more *because* their area has more problems.
+- There are only 44 wards, so our estimates are rough.
+- One check does not fit the idea. The city confirms water main breaks itself, so we could compare reports with real breaks. Poorer areas reported about as many per break as other areas did.
+""")
 
-    left, right = st.columns([3, 2])
-    with left:
-        st.markdown("**How strongly low income goes with fewer street flooding reports**")
+    with st.expander("See the test behind this (optional)"):
+        st.markdown("Other things could explain the link, such as older pipes or how closely people live together. So we compared wards again while allowing for those differences. "
+                    "**If a dot moves towards 0, the link is getting weaker.**")
         s = checks[(checks["outcome"] == street) & (checks["measure"] == poor)].iloc[::-1]
-        plain = {"Nothing": "Simple comparison", "Pipes and density": "Allowing for: pipes, crowding",
-                 "Pipes, density, all 311 requests": "Pipes, crowding, all 311 use", "Pipes, density, non-water 311 requests": "Pipes, crowding, non-water 311 use",
-                 "Pipes, density, garbage requests only": "Pipes, crowding, garbage requests"}
+        plain = {"Nothing": "No allowance made", "Pipes and density": "Allowing for pipes and crowding",
+                 "Pipes, density, all 311 requests": "...and all 311 reports", "Pipes, density, non-water 311 requests": "...and 311 reports, except water",
+                 "Pipes, density, garbage requests only": "...and garbage reports only"}
         fig = go.Figure(go.Scatter(
             x=s["r"], y=s["held_equal"].map(plain), mode="markers+text", text=s["r"].map("{:+.2f}".format), textposition="top center",
             marker=dict(size=11, color=BLUE), customdata=s[["r_low", "r_high"]],
@@ -226,159 +265,180 @@ That changed what we could answer: 311 shows who reported a flood, not every pla
             hovertemplate="%{y}<br>%{x:+.2f}, likely between %{customdata[0]:+.2f} and %{customdata[1]:+.2f}<extra></extra>"))
         style(fig, 340)
         fig.add_vline(x=0, line=dict(color=INK_SOFT, width=1))
-        fig.update_xaxes(title="0 = no link, -1 = strongest", range=[-1, 0.6])
+        fig.update_xaxes(title="Link between low income and street flooding reports (0 = no link)", range=[-1, 0.6])
         draw(fig, "simple_controls")
-        st.caption("Lines show the likely range. When a line crosses 0, there may be no link at all.")
-    with right:
-        st.markdown(f"""
-**What supports "poorer areas report less"**
-- The link shrinks a lot once we allow for how much people use 311.
-- It still shrinks when we leave every water request out of that count.
-
-**What does not**
-- The ranges are wide. A real link could remain.
-- People may contact 311 more because their area has more problems.
-- For broken water mains, we can compare reports with confirmed breaks. Poorer wards make about as many reports per break as others
-  (score {score.loc[('reports_per_break', poor, 'Nothing'), 'r']:+.2f}).
-""")
-    st.info("**Fewer reports does not mean fewer floods.** Poorer areas may flood just as often and report it less. This data fits that idea, but cannot prove it.")
+        st.caption("A score of -1 would mean that the more low incomes a ward has, the fewer reports it makes, every time. Lines show the range the true answer likely falls in. "
+                   "If a line crosses 0, there may be no link at all. "
+                   f"The water main check scored {score.loc[('reports_per_break', poor, 'Nothing'), 'r']:+.2f}, close to no link.")
 
     # ---------------------------------------------------------------- 3
-    st.header("3. What in the environment matters?")
-    st.markdown("**Heavy rain, clearly.** Light rain changes little. With 5 to 10 mm over two days, reports are about double a dry day. We did not test for an exact tipping point.")
+    st.header("3. Do rain and high ground make a difference?")
+    st.subheader("Rain: yes, clearly")
+    st.markdown("The more it rains, the more flooding is reported. Light rain changes little. Once 5 to 10 mm falls over two days, reports are about double those of a dry day.")
     left, right = st.columns(2)
     with left:
-        view = st.radio("Which days", ["All days", "May to October", "November to April", "Without 2013"], horizontal=True,
-                        help="2013 had an extreme storm in July. Leaving the year out shows whether it drives the result.")
+        st.markdown("**How many street flooding reports come in each day?**")
+        view = st.radio("Which days to count", ["All days", "May to October", "November to April", "Without 2013"], horizontal=True,
+                        help="Start with All days. It includes every year, 2013 too. The other choices check whether the pattern still holds.")
         s = rain[(rain["days_used"] == view) & (rain["request_group"] == "Street flooding")]
         fig = go.Figure(go.Bar(
             x=s["rain_two_days"], y=s["per_day"], marker=dict(color=BLUE, cornerradius=4), width=0.6, customdata=s[["low", "high", "days"]],
             error_y=dict(type="data", symmetric=False, array=s["high"] - s["per_day"], arrayminus=s["per_day"] - s["low"], color=INK_SOFT, thickness=1.5),
-            hovertemplate="%{x}: %{y:.0f} reports a day<br>Likely between %{customdata[0]:.0f} and %{customdata[1]:.0f}<br>%{customdata[2]:.0f} days<extra></extra>"))
+            hovertemplate="%{x}: %{y:.0f} reports a day<br>Likely between %{customdata[0]:.0f} and %{customdata[1]:.0f}<br>Based on %{customdata[2]:.0f} days<extra></extra>"))
         style(fig, 340)
-        fig.update_xaxes(title="Rain or melted snow, that day and the day before", showgrid=False)
-        fig.update_yaxes(title="Street flooding reports a day", rangemode="tozero")
+        fig.update_xaxes(title="Rain or melted snow over two days", showgrid=False)
+        fig.update_yaxes(title="Reports a day, whole city", rangemode="tozero")
         draw(fig, "simple_rain")
-        st.caption("Days in each group: " + ", ".join(f"{b} {n:.0f}" for b, n in zip(s["rain_two_days"], s["days"])) + ". Lines show the likely range.")
+        st.caption(f"Taller bars mean more reports. The thin line on each bar shows how far off the number could be. The last bar is rough, because it rests on only {s['days'].iloc[-1]:.0f} "
+                   f"day{'' if s['days'].iloc[-1] == 1 else 's'}.")
     with right:
-        st.markdown("**Is it the rain, or do people just contact the city more?**")
+        st.markdown("**Is it the rain, or do people just report more of everything?**")
         fig = go.Figure()
         for name, color in [("Street flooding", BLUE), ("Blocked sewer line", ORANGE), ("Garbage and recycling", INK_SOFT)]:
             s = rain[(rain["days_used"] == "All days") & (rain["request_group"] == name)].iloc[:5]
             fig.add_trace(go.Scatter(x=s["rain_two_days"], y=s["per_day"] / s["per_day"].iloc[0], name=name, mode="lines+markers",
                                      line=dict(color=color, width=2), marker=dict(size=8), hovertemplate="%{y:.1f} times a dry day"))
-        style(fig, 380, hovermode="x unified")
-        fig.update_xaxes(showgrid=False)
-        fig.update_yaxes(title="Times the requests of a dry day", rangemode="tozero")
+        style(fig, 400, hovermode="x unified")
+        fig.update_xaxes(title="Rain or melted snow over two days", showgrid=False)
+        fig.update_yaxes(title="Times as many as a dry day", rangemode="tozero")
         draw(fig, "simple_rain_types")
-        st.caption("Garbage requests stay flat, so rain is not making people contact the city about everything. Over 50 mm is left out here: only 9 days.")
+        st.caption("It is the rain. A value of 1 means the same as a dry day, and 6 means six times as many. Flooding reports climb, while garbage reports stay flat. Days with over 50 mm are left out here, because there were only 9.")
 
-    st.markdown("**Height of the land: less clear.** Ward-average elevation was not a statistically reliable predictor of reported flooding in this dataset. "
-                "That does not mean height is unimportant. A ward average hides the dips where water collects.")
-    e, k = score.loc[(houses, ground, "Nothing")], score.loc[(houses, ground, "Pipes and density")]
-    st.markdown(f"**One lead worth following:** lower wards report more **basement** flooding for each house (score {e['r']:+.2f}). "
-                f"Older parts of the city also sit lower. Allowing for pipes and crowding weakens it to {k['r']:+.2f}, and it does not pass the strict test.")
+    st.markdown(f"""
+**Did one big storm cause this pattern? No.** An extreme storm hit Toronto in July 2013. All our results include that year.
+To be sure it was not skewing them, we also did the sums without 2013. Heavy rain (25 to 50 mm) still brought about {times['Without 2013']:.0f} times the reports of a dry day, the same as before.
+You can see this by choosing "Without 2013" above the chart.
 
-    st.markdown("**How income, height and flooding line up**")
-    pairs = [("Low incomes and street flooding", street, poor), ("High earners and street flooding", street, rich),
-             ("Low incomes and basement flooding, per resident", basement, poor), ("Low incomes and basement flooding, per house", houses, poor),
-             ("Height and street flooding", street, ground), ("Height and basement flooding, per resident", basement, ground),
-             ("Height and basement flooding, per house", houses, ground), ("Low incomes and height", ground, poor), ("High earners and height", ground, rich),
-             ("Low incomes and confirmed water main breaks", "breaks_per_km", poor)]
+**The exception is basements flooded by storms.** About 90% of those reports are from 2013, so they mostly describe that one year.
+""")
+
+    st.subheader("High ground: not clearly")
+    st.markdown("You might expect low areas to flood more. We found no reliable link between a ward's average height and its street flooding reports. "
+                "**That does not mean height is unimportant.** Water collects in small dips, and an average for a whole ward hides them.")
+    st.markdown("**One clue worth following up:** lower wards reported more *basement* flooding for each house. But older neighbourhoods also tend to sit lower, "
+                "and their older pipes may be part of the reason. The link could also be chance.")
+
+    st.subheader("All the links we checked, side by side")
+    st.markdown("A link means two things tend to change together from ward to ward. It does **not** mean that one causes the other.")
+    pairs = [("Low incomes", "Street flooding reports", street, poor), ("High incomes", "Street flooding reports", street, rich),
+             ("Low incomes", "Basement flooding reports, for each resident", basement, poor), ("Low incomes", "Basement flooding reports, for each house", houses, poor),
+             ("Higher ground", "Street flooding reports", street, ground), ("Higher ground", "Basement flooding reports, for each resident", basement, ground),
+             ("Higher ground", "Basement flooding reports, for each house", houses, ground), ("Low incomes", "Higher ground", ground, poor), ("High incomes", "Higher ground", ground, rich),
+             ("Low incomes", "Confirmed water main breaks", "breaks_per_km", poor)]
     rows = []
-    for name, outcome, measure_name in pairs:
+    for first, second, outcome, measure_name in pairs:
         r = score.loc[(outcome, measure_name, "Nothing")]
-        rows.append((name, f"{r['r']:+.2f}", f"{r['r_low']:+.2f} to {r['r_high']:+.2f}",
-                     "Rise together" if r["r"] > 0 else "One up, other down", "Yes" if r["p_adjusted"] < 0.05 else "No"))
-    st.dataframe(pd.DataFrame(rows, columns=["Pair", "Score", "Likely range", "Direction", "Passes strict test"]), hide_index=True, height=388)
-    st.caption("Scores run from -1 to +1, and 0 means no link. The strict test allows for neighbouring wards being alike and for testing many pairs. "
-               "Basement flooding per house matters because apartment residents rarely have a basement to report: "
-               "the low income link mostly disappears there.")
+        size = abs(r["r"])
+        strength = "Little or none" if size < 0.2 else "Weak" if size < 0.4 else "Medium" if size < 0.6 else "Strong"
+        rows.append((first, second, "No real pattern" if size < 0.2 else "More" if r["r"] > 0 else "Fewer" if outcome != ground else "Less", strength,
+                     "Unlikely" if r["p_adjusted"] < 0.05 else "Possible", f"{r['r']:+.2f}", f"{r['r_low']:+.2f} to {r['r_high']:+.2f}"))
+    st.dataframe(pd.DataFrame(rows, columns=["Wards with more...", "...tend to have", "How much", "Strength of link", "Could it be chance?", "Score", "Likely range of score"]),
+                 hide_index=True, height=388)
+    st.caption("Read across. The first row says: wards with more low incomes tend to have fewer street flooding reports, the link is strong, and it is unlikely to be chance. "
+               "Scores run from -1 to +1, and 0 means no link. Strength words are our own simple labels: under 0.2 little or none, under 0.4 weak, under 0.6 medium, otherwise strong. "
+               "We also count by house because people in apartments rarely have a basement to report.")
 
     # ---------------------------------------------------------------- 4
-    st.header("4. Can we predict water main breaks?")
+    st.header("4. Can we predict when water mains will break?")
     f = tests.set_index("method")
-    known, usual = f.loc["Full model, real weather"], f.loc["Full model, average weather"]
-    st.markdown(f"**Only if we know the weather.** A simple rule, using each ward's past average, misses by {f.loc['Simple past-average rule', 'mean_error']:.2f} breaks "
-                f"per ward each month. Our model misses by {known['mean_error']:.2f} when given the real weather. "
-                f"Given only average weather, as in a real forecast, it misses by {usual['mean_error']:.2f}, which is no better.")
-    left, right = st.columns([2, 3])
-    with left:
-        st.markdown("**Better or worse than the simple rule**")
+    known, usual, rule = f.loc["Full model, real weather"], f.loc["Full model, average weather"], f.loc["Simple past-average rule"]
+    a_month = wards["breaks"].sum() / (len(wards) * 7 * 12)
+    st.markdown(f"""
+**Not well enough to plan months ahead.** Water mains break more in cold weather, and nobody knows next winter's weather yet.
+
+We built a computer model that learns from past breaks, pipe age, pipe material and weather. Then we tested it on years it had not seen.
+We compared it with a simple guess: *this ward will have about as many breaks as it usually does.*
+
+A ward has about {a_month:.0f} breaks in an average month. This is how far off each method was:
+
+| Method | Average error, for each ward and month |
+|---|---|
+| Simple guess from past years | {rule['mean_error']:.2f} breaks |
+| Our model, told the real weather | {known['mean_error']:.2f} breaks, slightly better |
+| Our model, given only typical weather | {usual['mean_error']:.2f} breaks, no better |
+
+The last row is the fair test, because a real forecast cannot know the weather in advance.
+""")
+    st.write("")
+    st.markdown("**What happened, and what the model expected when it did not know the weather**")
+    dates = pd.to_datetime(months[["year", "month"]].assign(day=1))
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=dates, y=months["high"], mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=dates, y=months["low"], mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(244,114,48,0.2)",
+                             name="Range the model expected", hoverinfo="skip"))
+    fig.add_trace(go.Scatter(x=dates, y=months["predicted"], name="Model's prediction", mode="lines", line=dict(color=ORANGE, width=2), hovertemplate="%{y:.0f}"))
+    fig.add_trace(go.Scatter(x=dates, y=months["actual"], name="What happened", mode="lines", line=dict(color=BLUE, width=2), hovertemplate="%{y:.0f}"))
+    style(fig, 360, hovermode="x unified")
+    fig.update_xaxes(hoverformat="%b %Y")
+    fig.update_yaxes(title="Breaks a month, whole city", rangemode="tozero")
+    draw(fig, "simple_range")
+    inside = months["actual"].between(months["low"], months["high"]).mean()
+    st.caption(f"Each peak is a winter. Where the blue line leaves the shaded band, the model was caught out, mostly in very cold or very mild winters. "
+               f"The band was meant to hold 80% of months. It held {inside:.0%}.")
+
+    with st.expander("See what helped the model and what did not (optional)"):
+        st.markdown("We ran the model several times with different information. **Dots to the right of the line beat the simple guess. Dots to the left did worse.**")
         s = tests[tests["method"] != "Simple past-average rule"].iloc[::-1]
+        names = {"Full model, real weather": "Everything, real weather", "Full model, average weather": "Everything, typical weather",
+                 "Without today's pipe records": "No pipe information", "Without weather": "No weather", "Past breaks and month only": "Past breaks and month only"}
         fig = go.Figure(go.Scatter(
-            x=s["gain"], y=s["method"].str.replace("Full model, ", "Model, ").str.replace("Without today's pipe records", "No pipe records").str.replace("Without weather", "No weather")
-            .str.replace("Past breaks and month only", "Past breaks only"), mode="markers", marker=dict(size=11, color=BLUE), customdata=s[["mean_error", "gain_low", "gain_high"]],
+            x=s["gain"], y=s["method"].map(names), mode="markers", marker=dict(size=11, color=BLUE), customdata=s[["mean_error", "gain_low", "gain_high"]],
             error_x=dict(type="data", symmetric=False, array=s["gain_high"] - s["gain"], arrayminus=s["gain"] - s["gain_low"], color=INK_SOFT, thickness=1.5),
-            hovertemplate="%{y}<br>%{x:+.2f} breaks (%{customdata[1]:+.2f} to %{customdata[2]:+.2f})<br>Average miss %{customdata[0]:.2f}<extra></extra>"))
+            hovertemplate="%{y}<br>%{x:+.2f} breaks (%{customdata[1]:+.2f} to %{customdata[2]:+.2f})<br>Average error %{customdata[0]:.2f}<extra></extra>"))
         style(fig, 340)
         fig.add_vline(x=0, line=dict(color=INK_SOFT, width=1))
-        fig.update_xaxes(title="Worse  ←  breaks  →  Better")
+        fig.update_xaxes(title="Worse than the guess  ←  breaks  →  Better than the guess")
         draw(fig, "simple_forecast")
-        st.caption("Right of the line beats the simple rule. Lines show the likely range. Pipe records are today's, so replaced pipes could leak later knowledge "
-                   "into the past. Leaving them out changes little.")
-    with right:
-        st.markdown("**Whole city, predicted with average weather only**")
-        dates = pd.to_datetime(months[["year", "month"]].assign(day=1))
-        fig = go.Figure()
-        fig.add_trace(go.Scatter(x=dates, y=months["high"], mode="lines", line=dict(width=0), showlegend=False, hoverinfo="skip"))
-        fig.add_trace(go.Scatter(x=dates, y=months["low"], mode="lines", line=dict(width=0), fill="tonexty", fillcolor="rgba(244,114,48,0.2)",
-                                 name="Expected range", hoverinfo="skip"))
-        fig.add_trace(go.Scatter(x=dates, y=months["predicted"], name="Predicted", mode="lines", line=dict(color=ORANGE, width=2), hovertemplate="%{y:.0f}"))
-        fig.add_trace(go.Scatter(x=dates, y=months["actual"], name="Actual", mode="lines", line=dict(color=BLUE, width=2), hovertemplate="%{y:.0f}"))
-        style(fig, 340, hovermode="x unified")
-        fig.update_xaxes(hoverformat="%b %Y")
-        fig.update_yaxes(title="Breaks a month", rangemode="tozero")
-        draw(fig, "simple_range")
-        inside = months["actual"].between(months["low"], months["high"]).mean()
-        st.caption(f"The range aims to hold 8 months in 10. It held {inside:.0%}. Very cold and very mild winters break out of it. Each year's range comes from the other three years.")
+        st.caption("Lines show the likely range. If a line crosses the middle, the model may be no better than the guess. "
+                   "Pipe information is from today, not from 2010 to 2016, so we also tried leaving it out. That changed little.")
 
     # ----------------------------------------------------------------
     st.header("What this could mean for the city")
     st.markdown("""
-| Decision | What this data supports | What it does not |
+| If the city is deciding... | This data suggests | Be careful |
 |---|---|---|
-| **Where to send drainage crews** | Look at complaints next to how much each area uses 311 | Ranking areas by complaints alone. Poorer areas could be missed |
-| **When to add 311 and drainage staff** | Plan for more calls when over 10 mm of rain is forecast | An exact trigger. This used measured rain, not forecasts |
-| **Which water mains to fix first** | A ward's past breaks are as good a guide as our model | Choosing single pipes. The records do not say which pipe broke |
-| **How many repair crews for winter** | Cold winters bring far more breaks, so keep spare capacity | A firm number months ahead |
-| **What to measure next** | Check a sample of streets for flooding, reported or not | Settling the question with more complaint data |
+| **Where to send drain crews** | Look at flooding reports *and* how much each area reports in general | Going by complaints alone could miss poorer areas |
+| **When to have more staff ready** | Expect more reports when over 10 mm of rain is forecast | We used rain that had already fallen, not forecasts |
+| **Which areas' pipes to fix first** | An area's past breaks are as good a guide as our model | We cannot say which single pipe will break |
+| **How many repair crews for winter** | Cold winters bring far more breaks, so keep extra crews available | We cannot give an exact number months ahead |
+| **What to measure next** | Visit some streets after rain and record real flooding, reported or not | Collecting more complaints will not settle the question |
 """)
 
     # ----------------------------------------------------------------
-    st.header("What this data cannot tell you")
+    st.header("What this page cannot tell you")
     st.markdown("""
-| Data | Years covered | Watch out for |
+- **Where it floods today.** The data stops in 2016. Pipes, drains, residents and weather may have changed.
+- **Whether your street or home will flood.** Every number covers a whole ward of about 60,000 people.
+- **What causes flooding.** Two things can rise together without one causing the other.
+- **Small differences.** With only 44 wards to compare, we could miss weak links.
+""")
+    with st.expander("See which years each kind of data covers"):
+        st.markdown("""
+| Data | Years | Keep in mind |
 |---|---|---|
 | **311 reports** | 2010 to 2016 | Shows who contacted the city, not every flood |
-| **Water main breaks** | 2010 to 2016, and earlier years for past averages | The City file stops in 2016. Nothing newer was found |
-| **Break prediction test** | 2013 to 2016 | Four years only, so results could differ in other years |
-| **Income and residents** | Average of 2011 and 2016 | Areas may have changed since |
-| **Height of the land** | 2023 survey | A ward average hides low streets inside high wards |
-| **Pipes** | As they are today | Replaced pipes show their new age, not the old one |
-""")
-    st.markdown("""
-- **Not for today's decisions on their own.** Pipes, drains, residents and weather may all have changed since 2016.
-- **Not for streets or homes.** Each number covers a whole ward of about 60,000 people.
-- **Not proof of cause.** Two things can move together for other reasons.
-- **Small sample.** With 44 wards, weak links can be missed.
+| **Water main breaks** | 2010 to 2016, plus earlier years for past averages | The city's file stops in 2016. We found nothing newer |
+| **Test of the break model** | 2013 to 2016 | Only four years, so other years could differ |
+| **Income and residents** | Average of the 2011 and 2016 census | Areas may have changed since |
+| **Height of the land** | 2023 survey | One average for each ward hides its low streets |
+| **Pipes** | As they are today | A replaced pipe shows its new age, not its old one |
 """)
 
     # ----------------------------------------------------------------
-    st.header("Surprising findings")
-    st.markdown("Three wards that do not fit what you might expect. We picked these by hand as examples. Ranks are out of 44 wards, and 1st is the highest.")
+    st.header("Three areas that may surprise you")
+    st.markdown("We picked these by hand, because they do not fit what you might expect. **1st means the highest of the 44 wards, and 44th means the lowest.**")
 
     def place(num, measure):
         n = int(areas.set_index("ward_num")[measure].rank(ascending=False, method="min")[num])
         return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
     surprises = [       # ward number, what is odd, a possible reason
-        (16, "High and wealthy, but the most street flooding reports",
-         "Possible reasons: residents here contact the city a lot, and some streets sit in dips even though the ward is high."),
-        (11, "Poorer, but many flooding reports",
+        (16, "High ground and wealthy, yet the most street flooding reports",
+         "Possible reasons: people here contact the city a lot, and some streets sit in dips even though the ward is high."),
+        (11, "Poorer, yet many flooding reports",
          "Poorer wards usually report less. This one does not, so it may be worth a closer look."),
-        (28, "The lowest ground, but few flooding reports",
-         "Possible reasons: residents here contact the city less, and most live in apartments, so few have a basement to report.")]
+        (28, "The lowest ground, yet few flooding reports",
+         "Possible reasons: people here contact the city less, and most live in apartments, so few have a basement to report.")]
     for col, (num, headline, reason) in zip(st.columns(3), surprises):
         me = wards[wards["ward_num"] == num].iloc[0]
         with col:
@@ -390,45 +450,58 @@ That changed what we could answer: 311 shows who reported a flood, not every pla
             st.markdown(f"""**{headline}**
 
 - Height of the land: {place(num, ground)} ({me[ground]:.0f} metres)
-- People on low incomes: {place(num, poor)} ({me[poor]:.0%})
-- Street flooding reports: {place(num, street)} ({me[street]:.1f} per 1,000 a year)
-- Basement flooding reports: {place(num, basement)} ({me[basement]:.1f} per 1,000 a year)
-- All requests to the city: {place(num, calls)}""")
+- People with low incomes: {place(num, poor)} ({me[poor]:.0%})
+- Street flooding reports: {place(num, street)} ({me[street]:.1f} a year for every 1,000 residents)
+- Basement flooding reports: {place(num, basement)} ({me[basement]:.1f} a year for every 1,000 residents)
+- Reports to 311 about anything: {place(num, calls)}""")
             st.caption(reason)
-    st.caption("The reasons are guesses that fit the numbers. We have not tested them.")
-    st.markdown("**Picked by a rule instead.** These wards are furthest from the street flooding reports we would expect from their pipes, crowding and residents.")
+    st.caption("The reasons are guesses that fit the numbers. We have not tested them. The number after each name is the ward number, because some wards share a name.")
+    st.markdown("**Wards picked by the numbers instead.** We estimated how many street flooding reports each ward should have, based on its pipes, crowding and residents. These were furthest from the estimate.")
     left, right = st.columns(2)
     for col, title, s in [(left, "More reports than expected", odd.head(3)), (right, "Fewer reports than expected", odd.tail(3).iloc[::-1])]:
-        col.markdown(f"{title}\n" + "".join(f"\n- {w.ward_name}: {w.flood_per_1k:.1f} per 1,000 a year, expected {w.flood_per_1k_expected:.1f}" for w in s.itertuples()))
+        col.markdown(f"{title}, for every 1,000 residents a year\n" + "".join(f"\n- {w.ward_name}: {w.flood_per_1k:.1f} reported, {w.flood_per_1k_expected:.1f} expected" for w in s.itertuples()))
 
-details.caption("44 wards, 2010 to 2016. Terrain is from a 2023 survey. Demographics average the 2011 and 2016 census. Patterns between wards, not causes and not households.")
+details.markdown("**This tab is for exploring the numbers yourself.** If you only want the findings, the \"Summary\" tab has them all. "
+                 "It compares Toronto's 44 wards from 2010 to 2016. It shows patterns between wards, not causes, and not single homes.")
+with details.expander("**How to read the numbers on this tab**", expanded=True):
+    st.markdown("""
+| You will see | What it means |
+|---|---|
+| **Score** | How closely two things change together, from -1 to +1. Near 0 means no link. Plus means both rise together. Minus means one rises as the other falls |
+| **Clear link** | Unlikely to be chance, even after allowing for neighbouring wards being alike and for testing many things at once |
+| **p-value** | How often a link this strong would show up by luck alone, if there were no real link. We call it clear when this is under 0.05, or 1 time in 20 |
+| **Allowing for...** | Comparing wards as if they were alike in those ways. For example, as if they had pipes of the same age |
+| **Crowding** | How many people live in each square kilometre |
+| **Per 1,000 residents, per km of pipe** | Makes big and small wards fair to compare |
+""")
 
 low = {c: link("flood_per_1k", "pct_low_income_lim_at", c)["r"] for c in CONTROL_NAMES}
 height = {c: link("flood_per_1k", "elevation_m", c) for c in CONTROL_NAMES}
 break_links = links[(links["outcome"] == "breaks_per_km") & (links["controls"] == "none") & (links["group"] == "Demographic")]
 strongest, any_break_link = break_links["r"].abs().max(), (break_links["p_adjusted"] < 0.05).any()
 a, b, d, c = details.columns(4)
-d.metric("Street flooding vs elevation", f"{height['none']['r']:+.2f}")
+d.metric("Street flooding and height of the land", f"{height['none']['r']:+.2f}")
 d.caption(f"{'Clear link' if height['none']['p_adjusted'] < 0.05 else 'Not a clear link'}. "
-          f"With density, pipes and 311 use held equal: {height['pipes_density_311use']['r']:+.2f}.")
-a.metric("Street flooding vs low income", f"{low['none']:+.2f}", help="Rank correlation: -1 to +1, 0 means no link.")
-a.caption("Lower-income wards file fewer flooding complaints per resident.")
-b.metric("Same, with overall 311 use held equal", f"{low['pipes_density_311use']:+.2f}")
-b.caption("Link mostly goes away. It may reflect who calls 311, not where it floods.")
-c.metric("Strongest break link to any demographic", f"{strongest:.2f}")
-c.caption("Some links pass the test." if any_break_link else "No demographic measure has a clear link to breaks on its own.")
+          f"Allowing for crowding, pipes and 311 use: {height['pipes_density_311use']['r']:+.2f}.")
+a.metric("Street flooding and low income", f"{low['none']:+.2f}", help="Rank correlation (Spearman): -1 to +1, 0 means no link.")
+a.caption("Wards with more low incomes make fewer flooding reports per resident.")
+b.metric("Same, allowing for 311 use", f"{low['pipes_density_311use']:+.2f}")
+b.caption("Also allows for pipes and crowding. The link mostly goes away, so it may reflect who contacts 311, not where it floods.")
+c.metric("Strongest link between breaks and residents", f"{strongest:.2f}")
+c.caption("Some links pass the test." if any_break_link else "No fact about residents, such as income or age, has a clear link to water main breaks.")
 
 row = details.columns([2, 2, 2])
-risk = row[0].selectbox("Water measure", list(RISKS), format_func=lambda k: RISKS[k][0])
-measure = row[1].selectbox("Demographic or terrain", list(LABELS), index=list(LABELS).index("pct_low_income_lim_at"), format_func=LABELS.get)
+risk = row[0].selectbox("1. Pick a water problem", list(RISKS), format_func=lambda k: RISKS[k][0])
+measure = row[1].selectbox("2. Compare it with", list(LABELS), index=list(LABELS).index("pct_low_income_lim_at"), format_func=LABELS.get)
 ward_names = wards.sort_values("ward_name")
-picked = row[2].selectbox("Outline a ward", [None, *ward_names["ward_num"]],
+picked = row[2].selectbox("3. Highlight a ward (optional)", [None, *ward_names["ward_num"]],
                           format_func=lambda n: "None" if n is None else wards.set_index("ward_num").loc[n, "ward_name"])
 
 tab_patterns, tab_forecast, tab_time, tab_ward, tab_limits = details.tabs(
-    ["Demographics and terrain", "Break forecast", "Weather and years", "One ward", "Limits"])
+    ["Compare wards", "Predict pipe breaks", "Weather, year by year", "Look up one ward", "Limits and sources"])
 
 with tab_patterns:
+    st.markdown("**Left:** the water problem you picked. **Middle:** what you are comparing it with. **Right:** wards in the top third for both are orange.")
     hover = lambda col: wards["ward_name"] + "<br>" + wards[col].map(lambda v: fmt(col, v))
     m1, m2, m3 = st.columns(3)
     with m1:
@@ -442,13 +515,14 @@ with tab_patterns:
         draw(fig, "map_overlap")
         key_row(items)
         if fewer:
-            st.caption("For this measure the lowest third is used.")
-    st.caption("Both: " + (", ".join(both["ward_name"].sort_values()) or "no wards") + ". By chance alone, about 5 of 44 would overlap. "
-               "The top third is a simple cutoff, so wards just either side of it are alike.")
+            st.caption("For this comparison we use the lowest third instead of the top third.")
+    st.caption("Wards in both: " + (", ".join(both["ward_name"].sort_values()) or "no wards") + ". By chance alone, about 5 of 44 would overlap. "
+               "The top third is a simple cutoff, so wards just above and just below it are much alike.")
 
     left, right = st.columns(2)
     with left:
-        st.subheader("Each ward")
+        st.subheader("Each dot is one ward")
+        st.markdown("If the dots slope up or down together, the two things are linked. If they are scattered, they are not.")
         fig = go.Figure(go.Scatter(
             x=wards[measure], y=wards[risk], mode="markers", marker=dict(size=11, color=BLUE, line=dict(color="white", width=2)),
             text=[f"<b>{n}</b><br>{LABELS[measure]}: {fmt(measure, x)}<br>{RISKS[risk][0]}: {fmt(risk, y)}"
@@ -460,13 +534,14 @@ with tab_patterns:
                                      marker=dict(size=14, color=ORANGE, line=dict(color="white", width=2)), hoverinfo="skip", showlegend=False))
         style(fig, 420)
         fig.update_xaxes(title=LABELS[measure] + (", metres" if measure == "elevation_m" else ""), tickformat=ticks(measure))
-        fig.update_yaxes(title=RISKS[risk][0], rangemode="tozero")
+        fig.update_yaxes(title=dict(text=RISKS[risk][0], font=dict(size=12)), rangemode="tozero")
         draw(fig, "scatter")
         for name, words in CONTROL_NAMES.items():
             r = link(risk, measure, name)
-            st.markdown(f"- {words}: **{r['r']:+.2f}**, {'clear link' if r['p_adjusted'] < 0.05 else 'not clear'} (p {r['p_adjusted']:.3f})")
+            st.markdown(f"- {words}: **{r['r']:+.2f}**, {'clear link' if r['p_adjusted'] < 0.05 else 'not clear'} (p-value {r['p_adjusted']:.3f})")
     with right:
-        st.subheader("All measures, before and after")
+        st.subheader("Every comparison at once")
+        st.markdown("Each row is something we compared with the water problem you picked. Stronger colour means a stronger link. Reading left to right shows what happens once we allow for other differences.")
         g = links[links["outcome"] == risk].pivot(index="label", columns="controls", values="r")[list(CONTROL_NAMES)]
         p = links[links["outcome"] == risk].pivot(index="label", columns="controls", values="p_adjusted")[list(CONTROL_NAMES)]
         kind = links.drop_duplicates("label").set_index("label")["group"]
@@ -474,42 +549,42 @@ with tab_patterns:
         g, p = g.loc[order], p.loc[order]
         cells = g.map("{:+.2f}".format) + np.where(p < 0.05, " ●", "")
         fig = go.Figure(go.Heatmap(
-            z=g, x=["Nothing<br>held equal", "Same pipes,<br>density", "Same pipes, density,<br>311 use"], y=g.index, text=cells, texttemplate="%{text}",
+            z=g, x=["No allowance<br>made", "Allowing for<br>pipes, crowding", "Pipes, crowding,<br>311 use"], y=g.index, text=cells, texttemplate="%{text}",
             textfont=dict(color=INK), colorscale=DIVERGING, zmin=-1, zmax=1, xgap=2, ygap=2, showscale=False,
             hovertemplate="%{y}<br>%{x}<br>%{z:+.2f}<extra></extra>"))
         style(fig, 600)
         fig.update_xaxes(side="top")
         fig.update_layout(margin=dict(t=60))
         draw(fig, "links")
-        st.caption("● clear link: under 5% after allowing for neighbouring wards being alike and for testing many measures. "
-                   "Red: rises together. Blue: moves opposite. Bottom three rows are terrain.")
+        st.caption("● marks a clear link (p-value under 0.05). Red: both rise together. Blue: one rises as the other falls. The bottom three rows are about the land.")
 
     left, right = st.columns(2)
     with left:
-        st.subheader("Can it predict wards it never saw?")
+        st.subheader("What helps predict a ward's number?")
+        st.markdown("We hid part of the city and tried to predict it from the rest. Longer bars to the right mean better predictions. Bars to the left of 0 are worse than guessing the average.")
         s = T["area_test"][T["area_test"]["outcome"] == risk].iloc[::-1]
         fig = go.Figure(go.Bar(
-            x=s["r2"], y=s["features"], orientation="h", marker=dict(color=BLUE, cornerradius=4), width=0.5,
+            x=s["r2"], y=s["features"].replace(FEATURE_NAMES), orientation="h", marker=dict(color=BLUE, cornerradius=4), width=0.5,
             error_x=dict(type="data", symmetric=False, array=s["r2_high"] - s["r2"], arrayminus=s["r2"] - s["r2_low"], color=INK_SOFT, thickness=1.5),
             customdata=s[["r2_low", "r2_high"]], hovertemplate="%{y}<br>%{x:.2f} (%{customdata[0]:.2f} to %{customdata[1]:.2f})<extra></extra>"))
         style(fig, 330)
         fig.add_vline(x=0, line=dict(color=INK_SOFT, width=1))
-        fig.update_xaxes(title="Share of ward differences explained (R²)")
+        fig.update_xaxes(title="Share of ward differences explained (1 = all)")
         draw(fig, "area_test")
-        st.caption("City cut into 6 areas; each predicted from the other 5. Repeated with 20 cuts; whiskers show the range. "
-                   "Below 0 is worse than guessing the average. 'Same' means pipes, density and demographics.")
+        st.caption("We cut the city into 6 parts and predicted each from the other 5, then repeated this with 20 different cuts. Thin lines show how much the answer moved. This measure is called R².")
     with right:
         gap = wards[risk] - wards[f"{risk}_expected"]
         text = (wards["ward_name"] + "<br>Actual " + wards[risk].map(lambda v: fmt(risk, v))
                 + "<br>Expected " + wards[f"{risk}_expected"].map(lambda v: fmt(risk, v)))
-        st.subheader("Higher or lower than expected")
-        draw(ward_map(wards, gap, text, DIVERGING, title="Actual minus predicted from pipes, density, demographics",
+        st.subheader("Which wards are higher or lower than expected?")
+        st.markdown("We estimated each ward's number from its pipes, crowding and residents. Red wards came in above the estimate. Blue wards came in below it.")
+        draw(ward_map(wards, gap, text, DIVERGING, title="Actual number minus our estimate",
                       picked=picked, mid=0, tickformat="+.3~g"), "map_gap")
 
     st.subheader("Do poorer wards sit lower, and do lower wards flood more?")
     third = pd.qcut(wards["elevation_m"], 3, labels=["Lowest", "Middle", "Highest"])
-    panels = [("pct_low_income_lim_at", "Low income", ORANGE), ("flood_per_1k", "Street flooding per 1,000 a year", BLUE),
-              ("basement_per_1k", "Basement flooding per 1,000 a year", BLUE), ("storm_per_1k", "Storm basement flooding, 2013-16", BLUE)]
+    panels = [("pct_low_income_lim_at", "People with low incomes", ORANGE), ("flood_per_1k", "Street flooding reports*", BLUE),
+              ("basement_per_1k", "Basement flooding reports*", BLUE), ("storm_per_1k", "Storm basement reports, 2013-16*", BLUE)]
     middle = wards.groupby(third, observed=True)[[p[0] for p in panels]].median()
     fig = make_subplots(rows=1, cols=4, horizontal_spacing=0.05, subplot_titles=[p[1] for p in panels])
     for i, (col, _, color) in enumerate(panels, 1):
@@ -523,14 +598,15 @@ with tab_patterns:
     fig.update_annotations(font_size=13)
     draw(fig, "elevation_thirds")
     inc = T["income_terrain"].set_index("measure").loc["elevation_m"]
-    st.caption(f"Middle ward in each third by average elevation. Low income vs elevation: {inc['r']:+.2f}, "
+    st.caption(f"*For every 1,000 residents, per year. The 2013-16 bars are the total for those years. Wards are split into three groups by average height. Each bar is the typical (middle) ward of its group. Low income and height score {inc['r']:+.2f}, "
                f"{'a clear link' if inc['p_adjusted'] < 0.05 else 'not a clear link'}. "
-               f"Street flooding vs elevation: {height['none']['r']:+.2f}, and {height['pipes_density_311use']['r']:+.2f} "
-               "with pipes, density and 311 use held equal.")
+               f"Street flooding and height score {height['none']['r']:+.2f}, and {height['pipes_density_311use']['r']:+.2f} "
+               "allowing for pipes, crowding and 311 use.")
 
 with tab_forecast:
-    st.markdown("Monthly breaks per ward, from past breaks, pipe age, material and weather. Demographics are left out: they do not help predict breaks.")
-    choice = st.radio("2017 winter", ["Mild", "Typical", "Severe"], index=1, horizontal=True)
+    st.markdown("**Choose a kind of winter to see how many water main breaks the model would expect in 2017.** It uses past breaks, pipe age, pipe material and weather. "
+                "Facts about residents are left out, because they do not help predict breaks. **Treat this as a what-if, not a forecast:** it assumes we already know the weather.")
+    choice = st.radio("What kind of winter?", ["Mild", "Typical", "Severe"], index=1, horizontal=True)
     s = T["break_scenarios"]
     year_used = int(s.loc[s["scenario"] == choice, "weather_from"].iloc[0])
     f = s[s["scenario"] == choice].groupby(["ward_num", "ward_name", "pipe_km"], as_index=False)["predicted"].sum()
@@ -540,20 +616,21 @@ with tab_forecast:
     a, b, c = st.columns(3)
     a.metric(f"Predicted 2017 breaks, {choice.lower()} winter", f"{f['predicted'].sum():,.0f}")
     a.caption(f"Uses {year_used} weather. No 2017 break records exist to check it.")
-    b.metric("Average miss, per ward and month", f"{err['mean_error']:.2f} breaks")
-    b.caption(f"A simple past-average rule misses by {rule['mean_error']:.2f}.")
-    c.metric("Ward ranking match", f"{err['ward_rank_match']:.2f}")
-    c.caption(f"Simple rule: {rule['ward_rank_match']:.2f}. Past breaks alone rank wards as well.")
+    b.metric("Average error, for each ward and month", f"{err['mean_error']:.2f} breaks")
+    b.caption(f"Simply guessing from past years is off by {rule['mean_error']:.2f}.")
+    c.metric("How well it ranks the wards", f"{err['ward_rank_match']:.2f}")
+    c.caption(f"1 would be a perfect order. Guessing from past years scores {rule['ward_rank_match']:.2f}, so the model is no better at this.")
     left, right = st.columns([3, 2])
     with left:
         draw(ward_map(f, f["per_km"], f["ward_name"] + "<br>" + f["predicted"].map("{:.0f} breaks".format) + "<br>" + f["per_km"].map("{:.2f} per km".format),
-                      BLUES, height=430, title="Predicted breaks per km, 2017", picked=picked), "map_forecast")
+                      BLUES, height=430, title="Predicted breaks for each km of pipe, 2017", picked=picked), "map_forecast")
     with right:
         top = f.sort_values("per_km", ascending=False)[["ward_name", "predicted", "per_km"]]
         st.dataframe(top, hide_index=True, height=430, column_config={
             "ward_name": "Ward", "predicted": st.column_config.NumberColumn("Breaks", format="%.0f"),
             "per_km": st.column_config.NumberColumn("Per km", format="%.2f")})
-    st.subheader("Checked on past years")
+    st.subheader("How close was the model in past years?")
+    st.markdown("The closer the two lines, the better the model did.")
     bt = T["break_backtest"]
     if picked is not None:
         bt = bt[bt["ward_num"] == picked]
@@ -570,14 +647,15 @@ with tab_forecast:
                "Yearly city totals were off by 15% to 25%.")
 
 with tab_time:
-    year = st.slider("Year", 2010, 2016, 2014)
+    st.markdown("**Pick a year and compare the charts from top to bottom.** Look for breaks rising in the coldest months, and flooding reports rising in the wettest.")
+    year = st.slider("Pick a year", 2010, 2016, 2014)
     left, right = st.columns([2, 3])
     y = monthly[monthly["year"] == year]
     w = y.groupby(["ward_num", "ward_name", "pipe_km"], as_index=False)["breaks"].sum()
     w["per_km"] = w["breaks"] / w["pipe_km"]
     with left:
         fig = ward_map(w, w["per_km"], w["ward_name"] + "<br>" + w["breaks"].map("{:.0f} breaks".format) + "<br>" + w["per_km"].map("{:.2f} per km".format),
-                       BLUES, height=430, title=f"Breaks per km, {year}", picked=picked)
+                       BLUES, height=430, title=f"Water main breaks for each km of pipe, {year}", picked=picked)
         per_year = monthly[monthly["year"] <= 2016].groupby(["year", "ward_num"]).agg(b=("breaks", "sum"), k=("pipe_km", "first"))
         fig.data[0].update(zmin=0, zmax=float((per_year["b"] / per_year["k"]).max()))      # same scale every year
         draw(fig, "map_year")
@@ -585,29 +663,29 @@ with tab_time:
         c = y.groupby("month").agg(breaks=("breaks", "sum"), cold=("very_cold_days", "first"), thaw=("freeze_thaw_days", "first"),
                                   flood=("flood_requests", "sum"), rain=("precip_mm", "first"), read=("precip_days_read", "first")).reset_index()
         fig = make_subplots(rows=5, cols=1, shared_xaxes=True, vertical_spacing=0.06,
-                            subplot_titles=["Breaks, whole city", "Days below -10 °C", "Days crossing 0 °C",
-                                            "Flooding complaints, whole city", "Precipitation, mm"])
+                            subplot_titles=["Water main breaks, whole city", "Very cold days (below -10 °C)", "Days it froze and thawed",
+                                            "Street flooding reports, whole city", "Rain and melted snow, mm"])
         for i, (col, color) in enumerate([("breaks", BLUE), ("cold", AQUA), ("thaw", AQUA), ("flood", BLUE), ("rain", AQUA)], 1):
             fig.add_trace(go.Bar(x=MONTHS, y=c[col], marker=dict(color=color, cornerradius=4), width=0.6, showlegend=False,
                                  hovertemplate="%{x}: %{y:.0f}<extra></extra>"), row=i, col=1)
         style(fig, 720)
         fig.update_annotations(font_size=13, x=0, xanchor="left")
         draw(fig, "months")
-    st.caption("Weather is one station, Toronto City (downtown), so it is the same for every ward. Precipitation is rain plus melted snow.")
+    st.caption("Weather is one station, Toronto City (downtown), so it is the same for every ward.")
     gaps = c[c["read"] < pd.to_datetime(dict(year=year, month=c["month"], day=1)).dt.days_in_month]
     if len(gaps):
-        st.caption("Precipitation has missing days, so these months may read low: "
+        st.caption("Some days have no rain reading, so these months may look drier than they were: "
                    + ", ".join(f"{MONTHS[int(m) - 1]} ({int(n)} days read)" for m, n in zip(gaps["month"], gaps["read"])) + ".")
 
-    st.subheader("Rain and flooding complaints")
+    st.subheader("More rain, more flooding reports")
     fr = T["flood_by_rain"]
     fig = go.Figure(go.Bar(
         x=fr["rain_two_days"], y=fr["complaints_per_day"], marker=dict(color=BLUE, cornerradius=4), width=0.6,
         text=fr["complaints_per_day"].map("{:.0f}".format), textposition="outside", cliponaxis=False, customdata=fr["days"],
-        hovertemplate="%{x}: %{y:.1f} complaints a day<br>%{customdata} days<extra></extra>"))
+        hovertemplate="%{x}: %{y:.1f} reports a day<br>%{customdata} days<extra></extra>"))
     style(fig, 340)
-    fig.update_xaxes(title="Precipitation that day and the day before")
-    fig.update_yaxes(title="Complaints a day, whole city")
+    fig.update_xaxes(title="Rain or melted snow over two days")
+    fig.update_yaxes(title="Street flooding reports a day, whole city")
     draw(fig, "rain")
     st.caption(f"All years, 2010 to 2016. Only {int(fr['days'].iloc[-1])} days fall in the top group, so its average is rough.")
 
@@ -616,39 +694,40 @@ with tab_ward:
     me = wards[wards["ward_num"] == num].iloc[0]
     st.subheader(me["ward_name"])
     if picked is None:
-        st.caption("Highest ward on the chosen water measure. Pick another above.")
-    rank = lambda col: f"Rank {int(wards[col].rank(ascending=False, method='min')[me.name])} of 44"
+        st.caption("This ward has the highest number for the water problem you picked. To see another, use \"Highlight a ward\" above.")
+    rank = lambda col: f"Number {int(wards[col].rank(ascending=False, method='min')[me.name])} of 44 (1 = highest)"
     cols = st.columns(5)
     for col, (k, title, text) in zip(cols, [
-            ("breaks_per_km", "Breaks per km a year", fmt("breaks_per_km", me["breaks_per_km"])),
-            ("flood_per_1k", "Street flooding per 1,000", fmt("flood_per_1k", me["flood_per_1k"])),
-            ("basement_per_1k", "Basement flooding per 1,000", fmt("basement_per_1k", me["basement_per_1k"])),
-            ("all_311_per_1k", "All 311 requests per 1,000", f"{me['all_311_per_1k']:.0f}"),
-            ("pct_pipe_pre_1960", "Pipe laid before 1960", f"{me['pct_pipe_pre_1960']:.0%}")]):
+            ("breaks_per_km", "Pipe breaks per km a year", fmt("breaks_per_km", me["breaks_per_km"])),
+            ("flood_per_1k", "Street flooding reports*", fmt("flood_per_1k", me["flood_per_1k"])),
+            ("basement_per_1k", "Basement flooding reports*", fmt("basement_per_1k", me["basement_per_1k"])),
+            ("all_311_per_1k", "All reports to 311*", f"{me['all_311_per_1k']:.0f}"),
+            ("pct_pipe_pre_1960", "Pipes from before 1960", f"{me['pct_pipe_pre_1960']:.0%}")]):
         col.metric(title, text)
         col.caption(rank(k))
+    st.caption("*For every 1,000 residents, per year.")
     left, right = st.columns(2)
     with left:
         h = monthly[(monthly["ward_num"] == num) & (monthly["year"] <= 2016)].groupby("year", as_index=False)["breaks"].sum()
         fig = go.Figure(go.Bar(x=h["year"], y=h["breaks"], marker=dict(color=BLUE, cornerradius=4), width=0.6, hovertemplate="%{x}: %{y:.0f} breaks<extra></extra>"))
-        draw(style(fig, 380, title=dict(text="Breaks a year", font=dict(size=14), x=0)), "ward_years")
+        draw(style(fig, 380, title=dict(text="Water main breaks each year", font=dict(size=14), x=0)), "ward_years")
     with right:
         rows = [(LABELS[m], fmt(m, me[m]), fmt(m, wards[m].median()), int(wards[m].rank(ascending=False, method="min")[me.name])) for m in LABELS]
-        st.dataframe(pd.DataFrame(rows, columns=["Measure", "This ward", "Middle ward", "Rank of 44"]), hide_index=True, height=640)
+        st.dataframe(pd.DataFrame(rows, columns=["Measure", "This ward", "Typical ward", "Place of 44 (1 = highest)"]), hide_index=True, height=640)
 
 with tab_limits:
     st.markdown("""
-- **Flooding means reports.** They show who called, not every flood. Street flooding counts blocked catch basins, road ponding and sidewalk ponding.
-- **Basement flooding includes blocked drains.** Many requests are not about rain. Homes without basements cannot report one, so apartment wards read low.
+- **Flooding means reports.** They show who called, not every flood. Street flooding counts blocked street drains, and water pooling on roads and sidewalks.
+- **Basement flooding includes blocked drains.** Many requests are not about rain. Homes without basements cannot report one, so wards with many apartments look lower than they may be.
 - **Storm flooding is mostly one storm.** About 90% of reports are from 2013. Where the rain fell hardest that July matters, and we have no rain map.
-- **Terrain is a ward average.** A few low streets can flood in a high ward, and this cannot show it. Low-lying means over 2 m below the land within 500 m.
+- **Height is a ward average.** A few low streets can flood in a high ward, and this cannot show it. "Lower than the land around" means over 2 m below the land within 500 m.
 - **Overall 311 use is an imperfect check.** Wards may call more because they have more problems, so it can also hide real differences.
 - **44 wards is a small sample.** Weak patterns can be missed. Patterns inside a ward are invisible.
 - **Pipes are today's pipes.** Replaced pipes show their new age, so older risk may look lower.
 - **No break records after 2016.** 2017 predictions cannot be checked.
-- **Weather is assumed known.** With average weather instead, the break model does no better than a simple past-average rule.
+- **The break predictions assume we know the weather.** With typical weather instead, the model does no better than guessing from past years.
 - **311 use is hard to separate from flooding.** The main check counts all requests, water ones included. Leaving water requests out gives nearly the same result.
-- **Height is a ward average.** Drainage areas and small dips were not tested, so height may still matter.
+- **Height may still matter.** Drainage areas and small dips were not tested.
 - **Houses are counted as homes outside apartment buildings.** We do not know which ones have basements.
 - **Not checked against real floods.** That needs flood records we do not have.
 - **2018 onward is left out.** The city moved to 25 wards; the two maps cannot be converted safely.
@@ -659,5 +738,6 @@ with tab_limits:
                 "The rain charts use fewer reports, because some days have no rain reading.")
     st.dataframe(T["check_counts"].rename(columns={"what": "Count", "step": "Step", "records": "Records"}), hide_index=True, height=528,
                  column_config={"Records": st.column_config.NumberColumn(format="localized")})
-    st.subheader("Ward table")
+    st.subheader("All the numbers for every ward")
+    st.caption("The full table behind this page, with its original column names.")
     st.dataframe(wards, hide_index=True)

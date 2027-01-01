@@ -101,6 +101,8 @@ The data fits reporting bias but does not prove it.
 
 Street flooding reports a day, whole city, by rain or melted snow that day and the day before.
 
+**One extreme storm does not explain the pattern.** 2013 is included in the results. It had an extreme storm in July, so the "Without 2013" rows check the pattern with that year left out. With 25 to 50 mm, reports are about 6 times a dry day either way. The over 50 mm rows rest on very few days: 9 with 2013, 5 without. Storm basement flooding is different: about 90% of those requests are from 2013.
+
 | Days used | Precipitation | Days | Reports a day | Likely range |
 | --- | --- | --- | --- | --- |
 | All days | No rain | 888 | 5.3 | 4.1 to 6.9 |
